@@ -1,37 +1,67 @@
+import { useBeforeLeave, useInRouter } from "@solidjs/router";
 import { isServer } from "@solidjs/web";
 import { createEffect, createSignal, onSettled } from "solid-js";
 
-export const [source, setSource] = createSignal<string>();
-export const [state, setState] = createSignal<
-  "error" | "playing" | "loading" | "stopped"
->("stopped");
+export type PlayerState = "stopped" | "loading" | "playing" | "error";
+
+const [playRequest, setPlayRequest] = createSignal<{ src: string }>();
+export { playRequest };
+
+/** Start or retry `src`. Each call is a distinct request, even for the same
+ * URL, so retrying after an error does not collapse into a no-op. */
+export function play(src: string) {
+  // Module state: a server-side write would leak across requests.
+  if (isServer) return;
+  setPlayRequest({ src });
+}
+
+export function stop() {
+  if (isServer) return;
+  setPlayRequest(undefined);
+}
+
+export const [playerState, setPlayerState] =
+  createSignal<PlayerState>("stopped");
+
+/** Stop playback and abort the transfer: pause() alone keeps the resource
+ * selected, so a live stream would keep buffering. */
+function resetAudio(el: HTMLAudioElement) {
+  el.pause();
+  el.removeAttribute("src");
+  el.load();
+}
 
 export default function Player() {
   let audio: HTMLAudioElement | undefined;
+
+  // Audio is global: stop it when a navigation starts, not when the old route
+  // finally disposes (a held navigation can take a while to commit).
+  // useInRouter: the player is also rendered without a router in route tests.
+  if (!isServer && useInRouter()) useBeforeLeave(stop);
 
   // Component lifecycle teardown, so onSettled with a returned cleanup rather
   // than onCleanup (which is for reactive cleanups inside computations).
   onSettled(() => {
     return () => {
       if (isServer) return;
-      if (audio && !audio.paused) {
-        // jsdom has no media stack; pausing a paused element is a no-op anyway.
-        audio.pause();
-      }
-      setSource(undefined);
+      if (audio) resetAudio(audio);
+      stop();
     };
   });
 
   // Playback is driven imperatively: toggling the `autoplay` attribute after
   // the element loaded does not start playback in every browser.
   createEffect(
-    () => source(),
+    () => playRequest(),
     (src) => {
       if (isServer || !audio) return;
       if (src) {
-        audio.play().catch(() => setState("error"));
-      } else if (!audio.paused) {
-        audio.pause();
+        // After an error the element stays in its error state until a fresh
+        // load; play() alone rejects without re-fetching.
+        if (audio.error) audio.load();
+        audio.play().catch(() => setPlayerState("error"));
+      } else {
+        resetAudio(audio);
       }
     },
   );
@@ -39,13 +69,13 @@ export default function Player() {
   return (
     <audio
       ref={(el) => (audio = el)}
-      src={source()}
-      onPlaying={() => setState("playing")}
-      onPause={() => setState("stopped")}
+      src={playRequest()?.src}
+      onPlaying={() => setPlayerState("playing")}
+      onPause={() => setPlayerState("stopped")}
       onError={({ currentTarget }) =>
-        setState(currentTarget.currentSrc ? "error" : "stopped")
+        setPlayerState(currentTarget.currentSrc ? "error" : "stopped")
       }
-      onLoadStart={() => setState("loading")}
+      onLoadStart={() => setPlayerState("loading")}
     />
   );
 }

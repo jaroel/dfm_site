@@ -4,7 +4,6 @@ import { For } from "solid-js";
 import logo from "~/assets/logodinxperfm.png?w=384;768&format=avif;webp;png&responsive";
 import programmering from "~/assets/programmering.jpg?w=1084&format=avif;webp;jpeg&lqip=color&responsive";
 import Controls from "~/components/Controls.tsx";
-import Player from "~/components/Player.tsx";
 
 const sponsors = import.meta.glob<ImageData>("~/assets/sponsors/*", {
   eager: true,
@@ -54,7 +53,6 @@ const SPONSORS = [
 export default function Home() {
   return (
     <>
-      <Player />
       <div class="my-10 flex justify-evenly">
         <div class="max-w-xs md:max-w-sm">
           <ResponsiveImage

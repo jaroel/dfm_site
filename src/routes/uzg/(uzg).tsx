@@ -4,7 +4,6 @@ import { ResponsiveImage } from "@responsive-image/solid";
 import { createMemo, For, Loading, Show } from "solid-js";
 import logo from "~/assets/logodinxperfm.png?w=128;256&format=avif;webp;png&responsive";
 import Controls from "~/components/Controls.tsx";
-import Player from "~/components/Player.tsx";
 import { fetchUzgListing } from "~/uzg.ts";
 import { groupRecordings, toRecordings, type Recording } from "~/recordings.ts";
 
@@ -24,7 +23,6 @@ export default function UZG() {
       <Meta name="description" content="Luister uitzendingen terug" />
       <Meta property="og:title" content="Dinxper FM - Uitzending gemist" />
       <Meta property="og:description" content="Luister uitzendingen terug" />
-      <Player />
       <div class="my-8">
         <div class="flex flex-auto flex-wrap items-center justify-center gap-y-4">
           <a href="/" title="Terug naar homepage">

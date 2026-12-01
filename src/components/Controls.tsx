@@ -1,12 +1,12 @@
 import { dynamic } from "@solidjs/web";
 import { createMemo, type Component } from "solid-js";
 import {
-  source as player_source,
-  state as player_state,
-  setSource,
+  type PlayerState,
+  play,
+  playRequest,
+  playerState,
+  stop,
 } from "./Player.tsx";
-
-type PlayerState = "error" | "playing" | "loading" | "stopped";
 
 const BUTTON_CLASS: Record<PlayerState, string> = {
   error: "border-red-800 bg-red-100 text-red-800",
@@ -64,28 +64,24 @@ export default function Controls(props: {
   label: string;
   src: string;
 }) {
-  const state = createMemo<PlayerState>(() =>
-    player_source() === props.src ? player_state() : "stopped",
+  const buttonState = createMemo<PlayerState>(() =>
+    playRequest()?.src === props.src ? playerState() : "stopped",
   );
-  const Icon = dynamic(() => ICONS[state()]);
+  const Icon = dynamic(() => ICONS[buttonState()]);
 
   return (
     <button
       type="button"
       onClick={() => {
-        setSource(
-          {
-            error: undefined,
-            playing: undefined,
-            loading: undefined,
-            stopped: props.src,
-          }[state()],
-        );
+        // Playing or loading stops; stopped starts and error retries.
+        const current = buttonState();
+        if (current === "playing" || current === "loading") stop();
+        else play(props.src);
       }}
       title={props.title}
       class={[
         "my-1 flex cursor-pointer items-center rounded-full border px-4 py-2",
-        BUTTON_CLASS[state()],
+        BUTTON_CLASS[buttonState()],
       ]}
     >
       <span class="mr-2">{props.label}</span>
@@ -94,10 +90,10 @@ export default function Controls(props: {
         width="16"
         height="16"
         fill="currentColor"
-        class={["bi", ICON_CLASS[state()], "inline"]}
+        class={["bi", ICON_CLASS[buttonState()], "inline"]}
         viewBox="0 0 16 16"
       >
-        <title>{LABEL[state()]}</title>
+        <title>{LABEL[buttonState()]}</title>
         <Icon />
       </svg>
     </button>

@@ -3,6 +3,7 @@ import { Link, Meta, Title } from "@solidjs/meta";
 import { Errored, Loading } from "solid-js";
 import bgImage from "~/assets/dfm_studio-blurred.jpg?w=800&format=webp&url";
 import favicon from "~/assets/favicon.ico?url";
+import Player from "~/components/Player.tsx";
 import { Router } from "~/router";
 import "./app.css";
 
@@ -49,6 +50,7 @@ export default function App() {
                 >
                   <Loading fallback={null}>{props.children}</Loading>
                 </Errored>
+                <Player />
                 <Nav />
               </div>
             </div>
