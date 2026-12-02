@@ -1,9 +1,10 @@
 import cabinWoff2 from "@fontsource/cabin/files/cabin-latin-400-normal.woff2?url";
-import { Link, Meta, Title } from "@solidjs/meta";
+import { Link, Meta, Style, Title } from "@solidjs/meta";
 import { Errored, Loading } from "solid-js";
 import bgImage from "~/assets/dfm_studio-blurred.jpg?w=800&format=webp&url";
 import favicon from "~/assets/favicon.ico?url";
 import Player from "~/components/Player.tsx";
+import responsiveImageCss from "~/responsive-image.css?raw";
 import { Router } from "~/router";
 import "./app.css";
 
@@ -20,6 +21,7 @@ export default function App() {
             crossorigin="anonymous"
           />
           <Link rel="icon" href={favicon} />
+          <Style key="responsive-image">{responsiveImageCss}</Style>
           <Title>Dinxper FM - Het swingende geluid van Dinxperlo</Title>
           <Meta
             name="description"

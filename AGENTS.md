@@ -105,6 +105,14 @@ the same layer as `src/routes/uzg/` (pages/API).
 - `responsiveImage()` in `vite.config.ts` processes both forms.
 - Types come from `@responsive-image/vite-plugin/client` (see `tsconfig.json`).
 - Home sponsors are collected with `import.meta.glob` in `src/routes/(home).tsx`.
+- `@responsive-image/solid` ships a 3-rule stylesheet imported from the module;
+  `dropResponsiveImageCss` in `vite.config.ts` drops that import so it cannot
+  become a separate CSS asset. Its rules are copied to `src/responsive-image.css`
+  and inlined into `<head>` via `<Style key="responsive-image">` in
+  `src/App.tsx`. The `key` is what gives the tag a stable identity: a keyless
+  `<Style>` renders `data-dh="u:1"` on the server but `u:c1:0` on the client, so
+  hydration appends a second copy instead of adopting the SSR tag.
+  Keep the CSS in sync with the package when it changes.
 
 ## Gotchas
 
