@@ -53,8 +53,8 @@ router; `src/App.tsx` supplies the shared shell and metadata.
 
 ```text
 src/ftp.ts            raw FTP listing + download, server-only
-  -> src/uzg.ts         fetchUzgListing ("use server"): sorted numeric keys,
-                        memoized per FTP cache window
+  -> src/uzg_listing.ts listing cache: :02 window, 550 tombstones, parsed keys
+  -> src/uzg.ts         fetchUzgListing ("use server"): returns sorted keys
   -> src/recordings.ts  filename parsing, formatting, grouping (client-safe)
        src/groupby.ts   Map.groupBy with an older-browser fallback
   -> src/routes/uzg/(uzg).tsx  query(fetchUzgListing) -> toRecordings
@@ -124,9 +124,9 @@ the same layer as `src/routes/uzg/` (pages/API).
   a year and range requests are answered from the cached listing.
 - Only a single open-ended `bytes=start-` range streams from an offset. Bounded
   ranges (except Safari's `bytes=0-1` probe) and multi-range/other units fall
-  back to a full `200`. The range pre-check uses the cached size; the download
-  then reports the authoritative FTP `SIZE` and is checked again. A `550` means
-  the file vanished and yields `404`.
+  back to a full `200`. Headers use the cached listing size; a `550` during the
+  download means the file vanished, evicts it from the listing (5-minute
+  tombstone) and yields `404`.
 - Vitest's default `forks` pool crashes under Bun with
   `child.channel?.unref is not a function` (oven-sh/bun#33593). Keep
   `pool: "threads"` in `vitest.config.ts` until Bun ships `channel.unref`.
