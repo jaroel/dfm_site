@@ -1,14 +1,19 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { GET } from "./[file_name].ts";
 
-const { mockListFilesCached, mockDownload } = vi.hoisted(() => ({
-  mockListFilesCached: vi.fn(),
+const { mockGetListing, mockDownload, mockForgetFile } = vi.hoisted(() => ({
+  mockGetListing: vi.fn(),
   mockDownload: vi.fn(),
+  mockForgetFile: vi.fn(),
 }));
 
 vi.mock("~/ftp.ts", () => ({
-  listFilesCached: mockListFilesCached,
   download: mockDownload,
+}));
+
+vi.mock("~/uzg_listing.ts", () => ({
+  getListing: mockGetListing,
+  forgetFile: mockForgetFile,
 }));
 
 const FILENAME = "15-01-2024-11-00.mp3";
@@ -37,13 +42,11 @@ async function request(file_name: string, range?: string) {
 const get = (range?: string) => request(FILENAME, range);
 
 beforeEach(() => {
-  mockListFilesCached
+  mockGetListing
     .mockReset()
-    .mockResolvedValue([{ name: FILENAME, size: SIZE }]);
-  mockDownload.mockReset().mockImplementation(async () => ({
-    size: SIZE,
-    ...fakeStream(),
-  }));
+    .mockResolvedValue({ files: [{ name: FILENAME, size: SIZE }], keys: [] });
+  mockDownload.mockReset().mockImplementation(async () => fakeStream().stream);
+  mockForgetFile.mockReset();
 });
 
 test("streams from the requested offset for an open-ended range", async () => {
@@ -80,15 +83,19 @@ test("falls back to a full 200 for a bounded range", async () => {
   await response.body?.cancel();
 });
 
-test("answers Safari's probe without downloading the file", async () => {
+test("answers Safari's probe and cancels the transfer", async () => {
+  const fake = fakeStream();
+  mockDownload.mockResolvedValue(fake.stream);
+
   const response = await get("bytes=0-1");
 
   expect(response.status).toBe(206);
   expect(await response.text()).toBe("ID");
+  expect(fake.cancelled()).toBe(true);
 });
 
 test("returns 404 for a name that is not in the listing", async () => {
-  mockListFilesCached.mockResolvedValue([]);
+  mockGetListing.mockResolvedValue({ files: [], keys: [] });
 
   const response = await get();
 
@@ -100,18 +107,15 @@ test("rejects a malformed name before touching the listing", async () => {
   const response = await request("../../etc/passwd");
 
   expect(response.status).toBe(404);
-  expect(mockListFilesCached).not.toHaveBeenCalled();
+  expect(mockGetListing).not.toHaveBeenCalled();
 });
 
-test("re-checks the range against the size the download reports", async () => {
-  // Cached listing says 2048, so 1500 passes the pre-check; the download says
-  // 1024, which the range no longer satisfies.
-  mockDownload.mockResolvedValue({ size: 1024, ...fakeStream() });
+test("uses the cached listing size for the full response", async () => {
+  const response = await get();
 
-  const response = await get("bytes=1500-");
-
-  expect(response.status).toBe(416);
-  expect(response.headers.get("content-range")).toBe("bytes */1024");
+  expect(response.status).toBe(200);
+  expect(response.headers.get("content-length")).toBe(String(SIZE));
+  await response.body?.cancel();
 });
 
 test("returns 404 when the file vanished before the download", async () => {
@@ -120,4 +124,5 @@ test("returns 404 when the file vanished before the download", async () => {
   const response = await get();
 
   expect(response.status).toBe(404);
+  expect(mockForgetFile).toHaveBeenCalledWith(FILENAME);
 });

@@ -1,6 +1,7 @@
 import type { APIHandler } from "filesystem-routing/api";
-import { download, listFilesCached } from "~/ftp.ts";
+import { download } from "~/ftp.ts";
 import { isRecordingName, servableRecordingKey } from "~/recordings.ts";
+import { forgetFile, getListing } from "~/uzg_listing.ts";
 
 // A recording never changes once its hour is complete, and the listing only
 // serves completed hours, so the bytes behind a name are immutable.
@@ -49,9 +50,8 @@ export const GET: APIHandler = async ({ params, request }) => {
 
   // Allow-list and size come from the cached listing, so an impossible range
   // is answered without opening an FTP connection.
-  const file = (await listFilesCached()).find(
-    (entry) => entry.name === filename,
-  );
+  const { files } = await getListing();
+  const file = files.find((entry) => entry.name === filename);
   if (!file || servableRecordingKey(filename) === undefined) {
     return notFound();
   }
@@ -65,20 +65,16 @@ export const GET: APIHandler = async ({ params, request }) => {
   // than Safari's probe, below) falls back to a full 200: serving it from the
   // start would over-serve a 206.
   const startAt = range?.end === undefined ? (range?.start ?? 0) : 0;
-  const recording = await download(filename, startAt);
-  if (!recording) {
+  const stream = await download(filename, startAt);
+  if (!stream) {
     // Vanished from the host between the cached listing and the request.
+    forgetFile(filename);
     return notFound();
   }
 
-  const { size, stream } = recording;
-
-  // The pre-check used the cached size; the download reports the authoritative
-  // one, so re-check before building a range response from it.
-  if (range && range.start >= size) {
-    void stream.cancel().catch(() => {});
-    return notSatisfiable(size);
-  }
+  // Completed recordings are immutable, so the cached listing's size is
+  // authoritative for every servable file.
+  const size = file.size;
 
   if (range) {
     if (range.start === 0 && range.end === 1) {

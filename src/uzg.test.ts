@@ -1,64 +1,34 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-const { mockListFilesCached } = vi.hoisted(() => ({
-  mockListFilesCached: vi.fn(),
+const { mockGetListing } = vi.hoisted(() => ({
+  mockGetListing: vi.fn(),
 }));
 
-vi.mock("~/ftp.ts", () => ({
-  listFilesCached: mockListFilesCached,
+vi.mock("~/uzg_listing.ts", () => ({
+  getListing: mockGetListing,
 }));
 
-import { fetchUzgListing } from "./uzg.ts";
 import {
   groupRecordings,
   servableRecordingKey,
   toRecordings,
 } from "./recordings.ts";
+import { fetchUzgListing } from "./uzg.ts";
 
 /** Epoch ms for an Amsterdam wall-clock time in winter (UTC+1). */
 const at = (hour: number, minute = 0) =>
   new Date(Date.UTC(2024, 0, 15, hour - 1, minute)).getTime();
 
 beforeEach(() => {
-  mockListFilesCached.mockReset();
+  mockGetListing.mockReset();
 });
 
 describe("fetchUzgListing", () => {
-  test("drops malformed names and the not-yet-complete current hour, newest first", async () => {
-    mockListFilesCached.mockResolvedValue(
-      [
-        "readme.txt",
-        "1-01-2024-10-00.mp3",
-        "15-01-2024-10-00.mp3",
-        "16-01-2024-10-00.mp3",
-        "01-01-2030-00-00.mp3",
-      ].map((name) => ({ name, size: 1024 })),
-    );
+  test("returns the keys of the cached listing", async () => {
+    const keys = [at(11), at(10)];
+    mockGetListing.mockResolvedValue({ files: [], keys });
 
-    const listing = await fetchUzgListing();
-
-    expect(toRecordings(listing).map((recording) => recording.src)).toEqual([
-      "/uzg/16-01-2024-10-00.mp3",
-      "/uzg/15-01-2024-10-00.mp3",
-    ]);
-  });
-
-  test("derives the listing once per cached file array", async () => {
-    mockListFilesCached.mockResolvedValue([
-      { name: "15-01-2024-10-00.mp3", size: 1024 },
-    ]);
-    const formatToParts = vi.spyOn(
-      Intl.DateTimeFormat.prototype,
-      "formatToParts",
-    );
-
-    await fetchUzgListing();
-    const parses = formatToParts.mock.calls.length;
-    expect(parses).toBeGreaterThan(0);
-    await fetchUzgListing();
-
-    expect(formatToParts.mock.calls.length).toBe(parses);
-    formatToParts.mockRestore();
+    await expect(fetchUzgListing()).resolves.toEqual(keys);
   });
 });
 

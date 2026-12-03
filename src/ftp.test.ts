@@ -1,92 +1,38 @@
 import type { Writable } from "node:stream";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { download, listFilesCached, resetFTPCache } from "./ftp.ts";
+import { download } from "./ftp.ts";
 
-const { mockList, mockSize, mockDownloadTo, mockClose, MockFTPError } =
-  vi.hoisted(() => {
-    class FTPError extends Error {
-      code: number;
-      constructor(response: { code: number; message: string }) {
-        super(response.message);
-        this.code = response.code;
-      }
+const { mockDownloadTo, mockClose, MockFTPError } = vi.hoisted(() => {
+  class FTPError extends Error {
+    code: number;
+    constructor(response: { code: number; message: string }) {
+      super(response.message);
+      this.code = response.code;
     }
-    return {
-      mockList: vi.fn().mockResolvedValue([
-        { name: "15-01-2024-10-00.mp3", size: 1024 },
-        { name: "15-01-2024-11-00.mp3", size: 2048 },
-      ]),
-      mockSize: vi.fn().mockResolvedValue(2048),
-      mockDownloadTo: vi.fn().mockResolvedValue(undefined),
-      mockClose: vi.fn(),
-      MockFTPError: FTPError,
-    };
-  });
+  }
+  return {
+    mockDownloadTo: vi.fn().mockResolvedValue(undefined),
+    mockClose: vi.fn(),
+    MockFTPError: FTPError,
+  };
+});
 
 vi.mock("basic-ftp", () => ({
   FTPError: MockFTPError,
   Client: class {
     access = vi.fn().mockResolvedValue({ code: 220, message: "Ready" });
-    list = mockList;
-    size = mockSize;
     downloadTo = mockDownloadTo;
     close = mockClose;
   },
 }));
 
-describe("listFilesCached", () => {
-  beforeEach(() => {
-    resetFTPCache();
-    mockList.mockClear();
-  });
-
-  test("cache miss - calls FTP and returns the raw entries", async () => {
-    const result = await listFilesCached();
-
-    expect(result).toEqual([
-      { name: "15-01-2024-10-00.mp3", size: 1024 },
-      { name: "15-01-2024-11-00.mp3", size: 2048 },
-    ]);
-    expect(mockList).toHaveBeenCalledTimes(1);
-  });
-
-  test("cache hit - returns cached entries without calling FTP again", async () => {
-    await listFilesCached();
-    await listFilesCached();
-
-    expect(mockList).toHaveBeenCalledTimes(1);
-  });
-
-  test("after resetFTPCache, cache misses and fetches again", async () => {
-    await listFilesCached();
-    resetFTPCache();
-    await listFilesCached();
-
-    expect(mockList).toHaveBeenCalledTimes(2);
-  });
-
-  test("does not cache a failed listing", async () => {
-    const consoleError = vi
-      .spyOn(console, "error")
-      .mockImplementation(() => {});
-    mockList.mockRejectedValueOnce(new Error("ftp down"));
-
-    await expect(listFilesCached()).resolves.toEqual([]);
-    await listFilesCached();
-
-    expect(mockList).toHaveBeenCalledTimes(2);
-    consoleError.mockRestore();
-  });
-});
-
 describe("download", () => {
   beforeEach(() => {
-    mockSize.mockClear();
     mockDownloadTo.mockClear();
     mockClose.mockClear();
   });
 
-  test("exposes the download as a web stream with its size", async () => {
+  test("exposes the download as a web stream", async () => {
     mockDownloadTo.mockImplementationOnce(async (destination: Writable) => {
       destination.write(new TextEncoder().encode("abc"));
       destination.end();
@@ -94,9 +40,8 @@ describe("download", () => {
 
     const result = await download("15-01-2024-11-00.mp3");
     if (!result) throw new Error("expected a stream");
-    expect(result.size).toBe(2048);
 
-    const reader = result.stream.getReader();
+    const reader = result.getReader();
     let text = "";
     for (;;) {
       const { done, value } = await reader.read();
@@ -118,7 +63,7 @@ describe("download", () => {
 
     const result = await download("15-01-2024-11-00.mp3", 100);
     if (!result) throw new Error("expected a stream");
-    await result.stream.cancel();
+    await result.cancel();
 
     expect(mockDownloadTo).toHaveBeenCalledWith(
       expect.anything(),
@@ -128,11 +73,20 @@ describe("download", () => {
   });
 
   test("returns undefined when the file disappeared from the listing", async () => {
-    mockSize.mockRejectedValueOnce(
+    mockDownloadTo.mockRejectedValueOnce(
       new MockFTPError({ code: 550, message: "550 File unavailable" }),
     );
 
     await expect(download("15-01-2024-11-00.mp3")).resolves.toBeUndefined();
+    expect(mockClose).toHaveBeenCalled();
+  });
+
+  test("closes the connection and rethrows other transfer errors", async () => {
+    mockDownloadTo.mockRejectedValueOnce(new Error("421 too many connections"));
+
+    await expect(download("15-01-2024-11-00.mp3")).rejects.toThrow(
+      "421 too many connections",
+    );
     expect(mockClose).toHaveBeenCalled();
   });
 });
