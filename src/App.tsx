@@ -112,7 +112,7 @@ function Nav() {
             info@dinxperfm.nl
           </a>
         </li>
-        <li>Bezoekadres: Europastraat 8, 7091 XC, Dinxperlo</li>
+        <li>Bezoekadres: Europastraat 6, 7091 XC, Dinxperlo</li>
       </ul>
     </nav>
   );
