@@ -6,6 +6,7 @@ server.bundle.js
 .vercel
 .netlify
 netlify
+profiling
 
 # Environment
 .env
