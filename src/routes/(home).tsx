@@ -60,6 +60,7 @@ export default function Home() {
             alt="Dinxper FM - Het swingende geluid van Dinxperlo!"
             fetchpriority="high"
             width={384}
+            height={329}
           />
           <p class="mt-4 text-center">Het swingende geluid van Dinxperlo!</p>
         </div>
