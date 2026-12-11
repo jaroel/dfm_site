@@ -78,7 +78,8 @@ the same layer as `src/routes/uzg/` (pages/API).
   SSR handler. It adds `x-content-type-options: nosniff` and
   `referrer-policy: strict-origin-when-cross-origin` to responses, and falls
   through to SSR when `index.html` or `robots.txt` was not prerendered.
-- Docker runs `bun build server.bun.ts` and ships `server.bundle.js` + `dist`.
+- Docker runs `bun run lint` and `bun run typecheck` after the build, then
+  `bun build server.bun.ts` and ships `server.bundle.js` + `dist`.
   The runtime image has no `node_modules`. The builder stage runs on
   `$BUILDPLATFORM` (native) and only the Bun binary comes from the target
   platform: Vite 8's import-analysis wasm needs WASM SIMD, which Bun/JSC does
@@ -95,6 +96,9 @@ the same layer as `src/routes/uzg/` (pages/API).
   types never pull in Node or the FTP implementation.
 - `vitest.config.ts` sets placeholder `FTP_*` env vars for tests; `src/ftp.ts`
   does not read them (credentials are hardcoded).
+- The default `forks` pool works under Bun: Bun has no
+  `process.channel.unref`, and Vitest guards the call (`?.()`). No pool
+  override is needed in `vitest.config.ts`.
 
 ## Images
 
@@ -127,9 +131,6 @@ the same layer as `src/routes/uzg/` (pages/API).
   back to a full `200`. Headers use the cached listing size; a `550` during the
   download means the file vanished, evicts it from the listing (5-minute
   tombstone) and yields `404`.
-- Vitest's default `forks` pool crashes under Bun with
-  `child.channel?.unref is not a function` (oven-sh/bun#33593). Keep
-  `pool: "threads"` in `vitest.config.ts` until Bun ships `channel.unref`.
 - `isServer` comes from `@solidjs/web` in Solid 2, not `solid-js`.
 - Do not debug behavior from hashed bundles in `dist/`; use `dev` or `preview`.
 - Solid stack is on stable releases: `solid-js`, `@solidjs/web`,

@@ -17,11 +17,13 @@ bun run dev
 | Path | Purpose |
 |---|---|
 | `src/App.tsx` | Root layout, metadata, font preload, background and nav |
+| `src/Document.tsx` | `<html>` document shell with the hydration script |
 | `src/router.ts` | Router wired to the generated file routes |
 | `src/routes/` | File-based pages and the audio-stream API |
 | `src/components/` | Shared Player element and playback Controls |
 | `src/ftp.ts` | Raw FTP listing and download (server-only) |
 | `src/uzg.ts` | Server function: cached recording listing |
+| `src/uzg_listing.ts` | FTP listing cache, :02 window, 550 tombstones |
 | `src/recordings.ts` | Recording filename parsing, formatting, grouping (client-safe) |
 | `src/groupby.ts` | `Map.groupBy` helper with a fallback for older browsers |
 | `src/middleware.ts` | Wires the filesystem-routing API handler |
