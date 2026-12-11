@@ -25,10 +25,5 @@ export default defineConfig({
     // drop once channel.unref ships in Bun.
     pool: "threads",
     setupFiles: ["./vitest-setup.ts"],
-    env: {
-      FTP_HOST: "ftp.test",
-      FTP_USER: "test",
-      FTP_PASSWORD: "test",
-    },
   },
 });

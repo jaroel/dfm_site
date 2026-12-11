@@ -6,3 +6,4 @@ server.bundle.js
 .git
 .env
 .env*.local
+profiling

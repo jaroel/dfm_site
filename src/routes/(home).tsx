@@ -1,52 +1,52 @@
-import type { ImageData } from "@responsive-image/core";
 import { ResponsiveImage } from "@responsive-image/solid";
 import { For } from "solid-js";
+import dedriesprong from "~/assets/sponsors/dedriesprong.jpg?w=500&format=avif;webp;png&lqip=inline&responsive";
+import harmtakke from "~/assets/sponsors/logo-harmtakke.jpg?w=500&format=avif;webp;png&lqip=inline&responsive";
+import logo15 from "~/assets/sponsors/logo15.jpg?w=500&format=avif;webp;png&lqip=inline&responsive";
+import logo16 from "~/assets/sponsors/logo16.jpg?w=500&format=avif;webp;png&lqip=inline&responsive";
+import logo23 from "~/assets/sponsors/logo23.jpg?w=500&format=avif;webp;png&lqip=inline&responsive";
+import makt from "~/assets/sponsors/makt.jpg?w=500&format=avif;webp;png&lqip=inline&responsive";
+import tibatek from "~/assets/sponsors/tibatek_logo_web.png?w=500&format=avif;webp;png&lqip=inline&responsive";
 import logo from "~/assets/logodinxperfm.png?w=384;768&format=avif;webp;png&responsive";
 import programmering from "~/assets/programmering.jpg?w=1084&format=avif;webp;jpeg&lqip=color&responsive";
 import Controls from "~/components/Controls.tsx";
-
-const sponsors = import.meta.glob<ImageData>("~/assets/sponsors/*", {
-  eager: true,
-  import: "default",
-  query: "w=500&format=avif;webp;png&lqip=inline&responsive",
-});
 
 const SPONSORS = [
   {
     href: "https://www.facebook.com/markt.dinxperlo/",
     alt: "Logo van de markt van Dinxperlo",
-    image: sponsors["/src/assets/sponsors/makt.jpg"],
+    image: makt,
   },
   {
     href: "https://podesta.nl/",
     alt: "Logo van Podesta",
-    image: sponsors["/src/assets/sponsors/logo15.jpg"],
+    image: logo15,
   },
   {
     href: "https://www.facebook.com/Adviesbureau-Roenhorst-Dinxperlo-234893600009274/",
     alt: "Logo van Adviesbureau Roenhorst",
-    image: sponsors["/src/assets/sponsors/logo16.jpg"],
+    image: logo16,
   },
   {
     href: "http://www.vvnf.nl/home",
     alt: "Logo van VVNF",
-    image: sponsors["/src/assets/sponsors/logo23.jpg"],
+    image: logo23,
   },
   {
     href: "https://harmtakke.nl",
     alt: "Logo van Harm Takke",
-    image: sponsors["/src/assets/sponsors/logo-harmtakke.jpg"],
+    image: harmtakke,
   },
   {
     href: "https://tibatek.de",
     alt: "Logo van Tibatek",
-    image: sponsors["/src/assets/sponsors/tibatek_logo_web.png"],
+    image: tibatek,
     class: "bg-white p-2",
   },
   {
     href: "https://www.facebook.com/CafetariadeDriesprongDinxperlo/?locale=nl_NL",
     alt: "Logo van Cafetaria de Driesprong",
-    image: sponsors["/src/assets/sponsors/dedriesprong.jpg"],
+    image: dedriesprong,
   },
 ];
 
