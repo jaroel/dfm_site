@@ -34,10 +34,10 @@
     "@types/bun": "^1.4.5",
     "eslint-plugin-solid": "0.20.1",
     "happy-dom": "^21.0.4",
-    "oxfmt": "0.82.0",
-    "oxlint": "^1.97.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "^1.98.0",
     "tailwindcss": "^4.3.5",
-    "tsrs": "7.1.0-rc.3",
+    "tsrs": "7.1.0-rc.4",
     "vite": "8",
     "vitest": "5.1.2"
   },
