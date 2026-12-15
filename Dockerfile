@@ -5,8 +5,9 @@
 # is architecture independent, so only the Bun binary has to match the target.
 FROM --platform=$BUILDPLATFORM oven/bun:1 AS builder
 WORKDIR /app/
-COPY . /app/
+COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
+COPY . /app/
 ENV NODE_ENV=production
 RUN bun run build
 RUN bun run lint
