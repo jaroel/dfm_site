@@ -21,7 +21,6 @@ FROM oven/bun:1 AS bun-runtime
 FROM gcr.io/distroless/cc-debian13
 WORKDIR /app/
 COPY --from=bun-runtime /usr/local/bin/bun /usr/local/bin/bun
-COPY --from=builder /app/package.json /app/
 COPY --from=builder /app/.output /app/.output
 ENV NODE_ENV=production
 USER nonroot:nonroot
