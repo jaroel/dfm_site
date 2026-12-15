@@ -7,6 +7,49 @@ import { handleRequest } from "./dist/server/server.js";
 const port = Number(process.env.PORT) || 3000;
 const clientRoot = `${import.meta.dir}/dist/client`;
 
+// Internal Podman network bypasses nginx so X-Real-IP keeps the visitor IP.
+const UMAMI_URL = process.env.UMAMI_URL ?? "http://umami:3000/api/send";
+const UMAMI_WEBSITE_ID = "79a249ec-dc93-44d7-ae24-39f8f955c0af";
+const UMAMI_HOSTNAME = "www.dinxperfm.nl";
+const PAGE_TITLES: Record<string, string> = {
+  "/": "Dinxper FM - Het swingende geluid van Dinxperlo",
+  "/uzg/": "Dinxper FM - Uitzending gemist",
+};
+
+function isPageRequest(req: Request) {
+  return (
+    req.method === "GET" &&
+    req.headers.get("accept")?.includes("text/html") === true
+  );
+}
+
+async function trackPageview(req: Request, pathname: string) {
+  const userAgent = req.headers.get("user-agent");
+  if (!userAgent) return;
+
+  const realIp = req.headers.get("x-real-ip");
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    "User-Agent": userAgent,
+  };
+  if (realIp) headers["X-Real-IP"] = realIp;
+
+  await fetch(UMAMI_URL, {
+    method: "POST",
+    signal: AbortSignal.timeout(2000),
+    headers,
+    body: JSON.stringify({
+      type: "event",
+      payload: {
+        website: UMAMI_WEBSITE_ID,
+        hostname: UMAMI_HOSTNAME,
+        url: pathname,
+        title: PAGE_TITLES[pathname] ?? "Dinxper FM",
+      },
+    }),
+  }).catch(() => {});
+}
+
 const SECURITY_HEADERS = {
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
@@ -27,10 +70,13 @@ async function prerenderedBody(name: string) {
   return (await file.exists()) ? file.bytes() : undefined;
 }
 
-const prerendered: Record<string, () => Response> = {};
+const prerendered: Record<string, (req: Request) => Response> = {};
 const indexBody = await prerenderedBody("index.html");
 if (indexBody) {
-  prerendered["/"] = () => new Response(indexBody, { headers: HTML_HEADERS });
+  prerendered["/"] = (req) => {
+    if (isPageRequest(req)) void trackPageview(req, "/");
+    return new Response(indexBody, { headers: HTML_HEADERS });
+  };
 }
 const robotsBody = await prerenderedBody("robots.txt");
 if (robotsBody) {
@@ -92,6 +138,13 @@ Bun.serve({
       const response = await handleRequest(req, {
         event: { nativeEvent: req },
       });
+      if (
+        isPageRequest(req) &&
+        response.status === 200 &&
+        response.headers.get("content-type")?.includes("text/html")
+      ) {
+        void trackPageview(req, new URL(req.url).pathname);
+      }
       for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
         response.headers.set(name, value);
       }
