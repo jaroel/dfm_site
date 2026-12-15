@@ -81,7 +81,7 @@ function Listing(props: { recordings: Recording[] }) {
                       <For each={month.days}>
                         {(day) => (
                           <li>
-                            <div class="flex-start flex items-center pt-3">
+                            <div class="flex items-center pt-3">
                               <div class="mr-3 -ml-1 size-2 rounded-full bg-gray-400" />
                               <p class="text-gray-800">{day.label}</p>
                             </div>
