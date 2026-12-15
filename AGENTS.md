@@ -11,6 +11,7 @@ up to you.
 
 - Solid 2 stable (`solid-js`, `@solidjs/web`, `@solidjs/router`, `@solidjs/meta`)
 - Start mode via `@solidjs/vite-plugin` + `filesystem-routing`
+- Nitro 3 Vite plugin, Bun preset (inline in `vite.config.ts`, runtime plugin in `server/plugins/site.ts`)
 - Vite 8, Tailwind 4, Vitest 5 with happy-dom, oxlint + oxfmt, Bun 1.4.4+
 - Bun only. Do not use npm or pnpm.
 - `~/*` aliases `src/*` in apps, tests, and both TypeScript programs.
@@ -21,10 +22,10 @@ when present: `solid-2.0`, `solid-2.0-cheatsheet`, `reactivity-diagnostics`.
 ## Commands
 
 ```bash
-bun run dev          # Vite dev server
-bun run build        # vite build + prerender -> dist/client + dist/server/server.js
-bun run start        # bun server.bun.ts (needs dist + node_modules)
-bun run preview      # Vite preview of the build
+bun run dev          # Vite dev server with Nitro
+bun run build        # vite build -> .output/public + .output/server/index.mjs
+bun run start        # bun .output/server/index.mjs (self-contained, no node_modules)
+bun run preview      # Vite preview through Nitro
 bun run test         # vitest (happy-dom)
 bun run lint         # oxlint
 bun run typecheck    # bun check for the server and tsconfig.client.json
@@ -32,8 +33,8 @@ bun run format       # oxfmt
 bun run format:check # fail if formatting is stale
 ```
 
-`lint` / `format` cover the paths listed in `package.json` (`src`, `types`, and
-the root build/server/config files). Run `bun run lint`, `bun run typecheck`,
+`lint` / `format` cover the paths listed in `package.json` (`src`, `server`,
+`types`, and root config files). Run `bun run lint`, `bun run typecheck`,
 and `bun run test` before calling a change done.
 
 ## Routes
@@ -69,18 +70,28 @@ the same layer as `src/routes/uzg/` (pages/API).
 
 ## Build and runtime
 
-- `bun run build` emits `dist/client` and `dist/server/server.js`, then runs
-  `prerender.ts`, which writes the settled home page to `dist/client/index.html`.
-- `bun run start` runs `server.bun.ts`, which imports `dist/server/server.js`.
-- `server.bun.ts` reads `PORT` (default `3000`) and serves `/` from the
-  prerendered file with `no-cache`, hashed `/assets/*` with
-  `max-age=31536000, immutable`, and `/robots.txt`; everything else goes to the
-  SSR handler. It adds `x-content-type-options: nosniff` and
-  `referrer-policy: strict-origin-when-cross-origin` to responses, and falls
-  through to SSR when `index.html` or `robots.txt` was not prerendered.
-- Docker runs `bun run lint` and `bun run typecheck` after the build, then
-  `bun build server.bun.ts` and ships `server.bundle.js` + `dist`.
-  The runtime image has no `node_modules`. The builder stage runs on
+- `vite build` runs Nitro's Vite plugin (inline config in `vite.config.ts`) and
+  emits `.output/public` plus `.output/server/index.mjs`.
+  Nitro prerenders `/` to `.output/public/index.html`; Solid's handler is adopted
+  from the normal `ssr` environment and server functions still dispatch.
+- `bun run start` runs the self-contained `.output/server/index.mjs` on the
+  `bun` preset; `PORT` defaults to `3000`. Nitro serves `.output/public` before
+  Solid: hashed `/assets/*` get `max-age=31536000, immutable`, missing asset
+  paths 404 with `no-store`, and other files (`robots.txt`, `/`) are static.
+  `/index.html` redirects to `/`, so only the canonical root URL serves the page.
+- `src/middleware.ts` sets `event.renderMode = "async"` when the request carries
+  Nitro's `x-nitro-prerender` header, so prerendered HTML has no fallback markup
+  or swap scripts. Normal requests, including `/uzg/`, keep streaming SSR.
+- `server/plugins/site.ts` is a Nitro response hook: adds
+  `x-content-type-options: nosniff` and
+  `referrer-policy: strict-origin-when-cross-origin` to every response, sets
+  `cache-control: no-cache` on static `/`, and sends Umami pageviews for
+  successful HTML GETs (skipped for `x-nitro-prerender` build requests). It reads
+  `UMAMI_URL` (default `http://umami:3000/api/send`).
+- Docker runs `bun run lint` and `bun run typecheck` after the build and ships
+  `.output` + `package.json`; the Bun binary runs
+  `.output/server/index.mjs`. The runtime image has no `node_modules`. The
+  builder stage runs on
   `$BUILDPLATFORM` (native) and only the Bun binary comes from the target
   platform: Vite 8's import-analysis wasm needs WASM SIMD, which Bun/JSC does
   not enable under emulated `linux/amd64`, so a target-platform builder fails
@@ -89,8 +100,11 @@ the same layer as `src/routes/uzg/` (pages/API).
 
 ## Testing
 
-- Vitest with happy-dom, configured in `vitest.config.ts`; setup is
-  `vitest-setup.ts`. Tests sit next to the code as `*.test.ts` / `*.test.tsx`.
+- Vitest with happy-dom, configured in `vite.config.ts` (Nitro plugin loaded;
+  `serverFunctions` is off in `test` mode so server modules can be called
+  directly); setup is `vitest-setup.ts`. Tests sit next to the code as
+  `*.test.ts` / `*.test.tsx`. Use `// @vitest-environment nitro` for tests that
+  need the Nitro runtime/plugin environment.
 - Client code only sees the `src/ftp.ts` contract in `types/ftp.d.ts`. The
   `tsconfig.client.json` program maps `~/ftp.ts` there so browser/server-function
   types never pull in Node or the FTP implementation.
@@ -132,7 +146,13 @@ the same layer as `src/routes/uzg/` (pages/API).
   download means the file vanished, evicts it from the listing (5-minute
   tombstone) and yields `404`.
 - `isServer` comes from `@solidjs/web` in Solid 2, not `solid-js`.
-- Do not debug behavior from hashed bundles in `dist/`; use `dev` or `preview`.
+- Do not debug behavior from hashed bundles in `.output/`; use `dev` or `preview`.
+- Nitro prerender requests carry the undocumented internal header
+  `x-nitro-prerender` (checked in `src/middleware.ts` and
+  `server/plugins/site.ts`). When upgrading Nitro (currently `3.0.261211-rc`),
+  verify prerender requests still use this header: static HTML stays settled,
+  build requests are not counted as pageviews, and normal requests keep
+  streaming.
 - Solid stack is on stable releases: `solid-js`, `@solidjs/web`,
   `@solidjs/router` and `@solidjs/meta` on 2.x, `@solidjs/vite-plugin` on 3.x.
   `package.json` and `bun.lock` are the source of truth when docs or templates

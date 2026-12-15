@@ -1,7 +1,7 @@
 # Dinxper FM site
 
 Solid 2 app in start mode (`@solidjs/vite-plugin`), streaming SSR, prerendered
-home page, Bun server.
+home page, Nitro server on Bun.
 
 Bun only. Do not use npm or pnpm. For the agent-facing map, see `AGENTS.md`.
 
@@ -26,11 +26,11 @@ bun run dev
 | `src/uzg_listing.ts` | FTP listing cache, :02 window, 550 tombstones |
 | `src/recordings.ts` | Recording filename parsing, formatting, grouping (client-safe) |
 | `src/groupby.ts` | `Map.groupBy` helper with a fallback for older browsers |
-| `src/middleware.ts` | Wires the filesystem-routing API handler |
+| `src/middleware.ts` | Wires the filesystem-routing API handler; async prerender mode |
 | `src/assets/` | Images, sponsor logos, favicon |
-| `prerender.ts` | Renders `/` to `dist/client/index.html` after the build |
-| `server.bun.ts` | Bun production server for `dist/` |
-| `Dockerfile` | Bundles the server; runtime needs no `node_modules` |
+| `vite.config.ts` | Vite + Solid + inline Nitro config (Bun preset, prerender `/`) |
+| `server/plugins/site.ts` | Security headers, static `/` caching, Umami pageviews |
+| `Dockerfile` | Ships `.output`; runtime needs no `node_modules` |
 | `build.sh`, `push.sh`, `deploy.sh` | Build, load, and restart the container |
 
 Tests live next to the code as `*.test.ts` / `*.test.tsx`.
@@ -48,13 +48,13 @@ contract, image pipeline, testing, and gotchas are in `AGENTS.md`.
 ## Building
 
 ```bash
-bun run build   # vite build + prerender -> dist/client + dist/server
-bun run start   # bun server.bun.ts (uses the built dist/)
-bun run preview # vite preview of the build
+bun run build   # vite build -> .output/public + .output/server/index.mjs
+bun run start   # bun .output/server/index.mjs
+bun run preview # vite preview through Nitro
 ```
 
-`bun run build` writes `dist/client/index.html` for `/`; the server serves that
-file directly and sends every other request to the SSR handler.
+`bun run build` prerenders `/` to `.output/public/index.html`; Nitro serves
+static files directly and sends every other request to the SSR handler.
 
 ## Formatting
 
@@ -66,11 +66,12 @@ bun run format:check # fail if files need formatting
 ## Environment
 
 FTP credentials are hardcoded in `src/ftp.ts` (the container gets no env).
-Only `PORT` is read from the environment:
+Runtime environment:
 
 | Variable | Purpose |
 |---|---|
-| `PORT` | HTTP port for `server.bun.ts` (default 3000) |
+| `PORT` | HTTP port for Nitro (default 3000) |
+| `UMAMI_URL` | Optional Umami event endpoint (default `http://umami:3000/api/send`) |
 
 ## Checks
 
