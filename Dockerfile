@@ -12,6 +12,7 @@ ENV NODE_ENV=production
 RUN bun run build
 RUN bun run lint
 RUN bun run typecheck
+RUN bun run test --run
 
 # Target-architecture Bun for the runtime image (FROM defaults to the target
 # platform, unlike the builder above).

@@ -88,8 +88,10 @@ the same layer as `src/routes/uzg/` (pages/API).
   `cache-control: no-cache` on static `/`, and sends Umami pageviews for
   successful HTML GETs (skipped for `x-nitro-prerender` build requests). It reads
   `UMAMI_URL` (default `http://umami:3000/api/send`).
-- Docker runs `bun run lint` and `bun run typecheck` after the build and ships
-  `.output` + `package.json`; the Bun binary runs
+- Docker copies `package.json` + `bun.lock` and runs `bun install` before
+  copying the source, so the dependency layer stays cached across source edits.
+  It runs `bun run lint`, `bun run typecheck`, and `bun run test --run` after
+  the build and ships `.output` + `package.json`; the Bun binary runs
   `.output/server/index.mjs`. The runtime image has no `node_modules`. The
   builder stage runs on
   `$BUILDPLATFORM` (native) and only the Bun binary comes from the target

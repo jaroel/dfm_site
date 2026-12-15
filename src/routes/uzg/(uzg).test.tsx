@@ -53,9 +53,9 @@ test("renders header elements", async () => {
 
 test("renders recordings", async () => {
   mockFetchUzgListing.mockResolvedValue([
-    new Date("2024-01-15T10:00:00").getTime(),
-    new Date("2024-01-15T11:00:00").getTime(),
-    new Date("2024-01-15T12:00:00").getTime(),
+    new Date("2024-01-15T10:00:00+01:00").getTime(),
+    new Date("2024-01-15T11:00:00+01:00").getTime(),
+    new Date("2024-01-15T12:00:00+01:00").getTime(),
   ]);
 
   const { getAllByRole, container } = render(() => <UZG />);
