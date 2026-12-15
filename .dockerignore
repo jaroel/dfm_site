@@ -5,7 +5,7 @@
 !tsconfig.client.json
 !vite.config.ts
 !vitest-setup.ts
-!.oxlintrc.json
+!oxlint.config.ts
 !file-routes.d.ts
 !src
 !src/**

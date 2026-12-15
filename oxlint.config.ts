@@ -1,21 +1,27 @@
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "oxc"],
-  "options": {
-    "typeAware": true,
-    "typeCheck": true
+import { defineConfig } from "oxlint";
+import tailwindcss from "oxlint-tailwindcss/config";
+
+export default defineConfig({
+  plugins: ["typescript", "oxc"],
+  options: {
+    typeAware: true,
+    typeCheck: true,
   },
-  "jsPlugins": [{ "name": "solid", "specifier": "eslint-plugin-solid" }],
-  "settings": {
-    "solid": {
-      "version": 2
-    }
+  jsPlugins: [{ name: "solid", specifier: "eslint-plugin-solid" }],
+  extends: [tailwindcss()],
+  settings: {
+    solid: {
+      version: 2,
+    },
+    tailwindcss: {
+      entryPoint: "src/app.css",
+    },
   },
-  "categories": {
-    "correctness": "error",
-    "suspicious": "warn"
+  categories: {
+    correctness: "error",
+    suspicious: "warn",
   },
-  "rules": {
+  rules: {
     "solid/jsx-no-duplicate-props": "error",
     "solid/jsx-no-undef": "error",
     "solid/jsx-uses-vars": "error",
@@ -42,31 +48,36 @@
     "solid/valid-use-server": "error",
     "solid/require-async-server-function": "error",
     "solid/no-invalid-server-capture": "error",
-    "solid/no-browser-globals-in-server-function": "error"
+    "solid/no-browser-globals-in-server-function": "error",
+    "tailwindcss/no-unknown-classes": [
+      "error",
+      { allowlist: ["bi"], ignorePrefixes: ["bi-"] },
+    ],
   },
-  "overrides": [
+  overrides: [
     {
-      "files": ["src/App.tsx", "src/components/**", "src/routes/**/*.tsx"],
-      "rules": {
+      files: ["src/App.tsx", "src/components/**", "src/routes/**/*.tsx"],
+      rules: {
         "no-restricted-globals": [
           "error",
           {
-            "name": "Bun",
-            "message": "Bun is server-only; keep it in server.bun.ts or src/ftp.ts"
+            name: "Bun",
+            message:
+              "Bun is server-only; keep it in server.bun.ts or src/ftp.ts",
           },
           {
-            "name": "process",
-            "message": "process is server-only; keep it out of client components"
-          }
-        ]
-      }
+            name: "process",
+            message: "process is server-only; keep it out of client components",
+          },
+        ],
+      },
     },
     {
-      "files": ["**/*.test.{ts,tsx}"],
-      "rules": {
+      files: ["**/*.test.{ts,tsx}"],
+      rules: {
         "no-unused-expressions": "off",
-        "typescript/unbound-method": "off"
-      }
-    }
-  ]
-}
+        "typescript/unbound-method": "off",
+      },
+    },
+  ],
+});
