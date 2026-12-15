@@ -1,5 +1,5 @@
 import { defineConfig } from "oxlint";
-import solidV2 from "eslint-plugin-solid/configs/v2";
+import solidV2 from "eslint-plugin-solid/configs/v2-strict";
 import tailwindcss from "oxlint-tailwindcss/config";
 
 export default defineConfig({

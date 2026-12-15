@@ -4,6 +4,9 @@ import { createEffect, createSignal, onSettled } from "solid-js";
 
 export type PlayerState = "stopped" | "loading" | "playing" | "error";
 
+// Module state on purpose: playback is global across routes. Server writes
+// are blocked in play/stop, so this cannot leak between SSR requests.
+// oxlint-disable-next-line solid/no-module-scope-reactive-primitive
 const [playRequest, setPlayRequest] = createSignal<{ src: string }>();
 export { playRequest };
 
@@ -21,6 +24,7 @@ export function stop() {
 }
 
 export const [playerState, setPlayerState] =
+  // oxlint-disable-next-line solid/no-module-scope-reactive-primitive
   createSignal<PlayerState>("stopped");
 
 /** Stop playback and abort the transfer: pause() alone keeps the resource

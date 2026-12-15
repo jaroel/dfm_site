@@ -36,7 +36,7 @@ bun run format:check # fail if formatting is stale
 `lint` / `format` cover the paths listed in `package.json` (`src`, `server`,
 `types`, and root config files). `oxlint.config.ts` extends
 `oxlint-tailwindcss/config` recommended rules (entry point `src/app.css`) and
-reuses `eslint-plugin-solid/configs/v2` rules. `bi` / `bi-*` classes are
+reuses `eslint-plugin-solid/configs/v2-strict` rules. `bi` / `bi-*` classes are
 legacy icon markers outside Tailwind and are allowlisted in lint config. Run
 `bun run lint`, `bun run typecheck`, and `bun run test` before calling a change
 done.
