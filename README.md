@@ -29,6 +29,7 @@ bun run dev
 | `src/middleware.ts` | Wires the filesystem-routing API handler; async prerender mode |
 | `src/assets/` | Images, sponsor logos, favicon |
 | `vite.config.ts` | Vite + Solid + inline Nitro config (Bun preset, prerender `/`) |
+| `oxlint.config.ts` | oxlint config: Solid v2 + Tailwind recommended rules |
 | `server/plugins/site.ts` | Security headers, static `/` caching, Umami pageviews |
 | `Dockerfile` | Ships `.output`; runtime needs no `node_modules` |
 | `build.sh`, `push.sh`, `deploy.sh` | Build, load, and restart the container |
