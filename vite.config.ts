@@ -68,6 +68,42 @@ export default defineConfig(({ mode }) => ({
     reportCompressedSize: false,
     target: "esnext",
   },
+  environments: {
+    client: {
+      build: {
+        rolldownOptions: {
+          output: {
+            codeSplitting: {
+              groups: [
+                {
+                  // Merge the shared client runtime into one cached chunk.
+                  // List packages explicitly so lazy decoders stay separate.
+                  name: "web",
+                  test(id) {
+                    return (
+                      id.includes("/node_modules/solid-js/") ||
+                      id.includes("/node_modules/@solidjs/signals/") ||
+                      id.includes("/node_modules/@solidjs/web/dist/") ||
+                      id.includes(
+                        "/node_modules/@solidjs/web/server-functions/",
+                      ) ||
+                      id.includes("/node_modules/@solidjs/router/") ||
+                      id.includes("/node_modules/@solidjs/meta/") ||
+                      id.includes("/node_modules/@responsive-image/") ||
+                      id.includes("/src/components/Player.tsx") ||
+                      id.includes("/src/components/Controls.tsx") ||
+                      id.includes("/src/umami.ts") ||
+                      id.includes("/src/uzg.ts")
+                    );
+                  },
+                },
+              ],
+            },
+          },
+        },
+      },
+    },
+  },
   test: {
     environment: "happy-dom",
     setupFiles: ["./vitest-setup.ts"],
