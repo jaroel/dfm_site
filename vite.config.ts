@@ -53,6 +53,7 @@ export default defineConfig(({ mode }) => ({
       routeRules: {
         "/index.html": { redirect: { to: "/", status: 308 } },
       },
+      compressPublicAssets: { gzip: true, brotli: true },
     }),
     tailwindcss(),
     fileRoutes({ httpMethods: true, types: true }),
