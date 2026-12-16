@@ -91,7 +91,10 @@ the same layer as `src/routes/uzg/` (pages/API).
   `referrer-policy: strict-origin-when-cross-origin` to every response, sets
   `cache-control: no-cache` on static `/`, and sends Umami pageviews for
   successful HTML GETs (skipped for `x-nitro-prerender` build requests). It reads
-  `UMAMI_URL` (default `http://umami:3000/api/send`).
+  `UMAMI_URL` (default `http://umami:3000/api/send`). Custom `Player` and
+  `download` events are submitted directly from the browser to
+  `https://umami.jaroel.nl/api/send`; the target recording URL is sent as Umami
+  event data `{ url }` (`src/umami.ts`).
 - Docker copies `package.json` + `bun.lock` and runs `bun install` before
   copying the source, so the dependency layer stays cached across source edits.
   It runs `bun run lint`, `bun run typecheck`, and `bun run test --run` after

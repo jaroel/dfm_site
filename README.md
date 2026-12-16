@@ -31,6 +31,8 @@ bun run dev
 | `vite.config.ts` | Vite + Solid + inline Nitro config (Bun preset, prerender `/`) |
 | `oxlint.config.ts` | oxlint config: Solid v2 + Tailwind recommended rules |
 | `server/plugins/site.ts` | Security headers, static `/` caching, Umami pageviews |
+| `src/umami.ts` | Client helper for direct `Player` / `download` Umami events |
+| `src/umami_server.ts` | Server-side Umami pageviews |
 | `Dockerfile` | Ships `.output`; runtime needs no `node_modules` |
 | `build.sh`, `push.sh`, `deploy.sh` | Build, load, and restart the container |
 
