@@ -1,7 +1,7 @@
 import { Meta, Title } from "@solidjs/meta";
 import { query, type RouteDefinition } from "@solidjs/router";
 import { ResponsiveImage } from "@responsive-image/solid";
-import { createMemo, For, Loading, Show } from "solid-js";
+import { createMemo, For, Show } from "solid-js";
 import logo from "~/assets/logodinxperfm.png?w=128;256&format=avif;webp;png&responsive";
 import Controls from "~/components/Controls.tsx";
 import { fetchUzgListing } from "~/uzg.ts";
@@ -51,16 +51,12 @@ export default function UZG() {
           </p>
         </div>
         <hr class="my-8" />
-        <Loading fallback={<p>Uitzendingen worden opgehaald.</p>}>
-          <Show
-            when={recordings().length}
-            fallback={
-              <p>Op dit moment zijn er geen uitzendingen beschikbaar.</p>
-            }
-          >
-            <Listing recordings={recordings()} />
-          </Show>
-        </Loading>
+        <Show
+          when={recordings().length}
+          fallback={<p>Op dit moment zijn er geen uitzendingen beschikbaar.</p>}
+        >
+          <Listing recordings={recordings()} />
+        </Show>
       </div>
     </>
   );
