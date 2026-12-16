@@ -1,5 +1,6 @@
 import { dynamic } from "@solidjs/web";
 import { createMemo, type Component } from "solid-js";
+import { trackEvent } from "~/umami.ts";
 import {
   type PlayerState,
   play,
@@ -75,8 +76,12 @@ export default function Controls(props: {
       onClick={() => {
         // Playing or loading stops; stopped starts and error retries.
         const current = buttonState();
-        if (current === "playing" || current === "loading") stop();
-        else play(props.src);
+        if (current === "playing" || current === "loading") {
+          stop();
+        } else {
+          trackEvent("Player", props.src);
+          play(props.src);
+        }
       }}
       title={props.title}
       class={[

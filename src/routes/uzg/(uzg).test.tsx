@@ -1,8 +1,18 @@
-import { render, waitFor } from "@solidjs/testing-library";
-import { beforeEach, expect, test, vi } from "vitest";
+// @vitest-environment happy-dom
+// @vitest-environment-options {"url": "https://www.dinxperfm.nl/uzg/"}
+import { fireEvent, render, waitFor } from "@solidjs/testing-library";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import UZG from "./(uzg).tsx";
 
 const mockFetchUzgListing = vi.hoisted(() => vi.fn());
+const TITLE = "Dinxper FM - Uitzending gemist";
+type FetchMock = (
+  input: RequestInfo | URL,
+  init?: RequestInit,
+) => Promise<Response>;
+const fetchMock = vi.fn<FetchMock>(
+  async () => new Response(null, { status: 204 }),
+);
 
 vi.mock("~/uzg", async (importOriginal) => {
   const actual = await importOriginal<typeof import("~/uzg")>();
@@ -22,6 +32,13 @@ vi.mock("@solidjs/router", async (importOriginal) => {
 
 beforeEach(() => {
   mockFetchUzgListing.mockReset();
+  fetchMock.mockClear();
+  vi.stubGlobal("fetch", fetchMock);
+  document.title = TITLE;
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
 test("renders header elements", async () => {
@@ -92,6 +109,42 @@ test("renders recordings", async () => {
       },
     ]);
   });
+});
+
+test("tracks a download event with the target url", async () => {
+  mockFetchUzgListing.mockResolvedValue([
+    new Date("2024-01-15T12:00:00+01:00").getTime(),
+  ]);
+
+  const { container } = render(() => <UZG />);
+  await waitFor(() => {
+    expect(container.querySelector('a[rel="external"]')).toBeTruthy();
+  });
+
+  const link = container.querySelector<HTMLAnchorElement>('a[rel="external"]');
+  if (!link) throw new Error("expected a download link");
+  link.addEventListener("click", (event) => event.preventDefault());
+  fireEvent.click(link);
+
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  const [url, init] = fetchMock.mock.calls[0];
+  expect(url).toBe("https://umami.jaroel.nl/api/send");
+  if (typeof init?.body !== "string") {
+    throw new Error("expected a JSON string body");
+  }
+  expect(JSON.parse(init.body)).toEqual({
+    type: "event",
+    payload: {
+      website: "79a249ec-dc93-44d7-ae24-39f8f955c0af",
+      hostname: "www.dinxperfm.nl",
+      url: "/uzg/",
+      title: TITLE,
+      name: "download",
+      data: { url: "/uzg/15-01-2024-12-00.mp3" },
+    },
+  });
+  expect(init.keepalive).toBe(true);
+  expect(init.credentials).toBe("omit");
 });
 
 test("renders empty state", async () => {

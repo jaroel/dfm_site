@@ -6,6 +6,7 @@ import logo from "~/assets/logodinxperfm.png?w=128;256&format=avif;webp;png&resp
 import Controls from "~/components/Controls.tsx";
 import { fetchUzgListing } from "~/uzg.ts";
 import { groupRecordings, toRecordings, type Recording } from "~/recordings.ts";
+import { trackEvent } from "~/umami.ts";
 
 const getUzgListing = query(fetchUzgListing, "uzglisting");
 
@@ -99,6 +100,9 @@ function Listing(props: { recordings: Recording[] }) {
                                       href={entry.src}
                                       rel="external"
                                       data-key={entry.key}
+                                      onClick={() =>
+                                        trackEvent("download", entry.src)
+                                      }
                                     >
                                       download
                                     </a>
