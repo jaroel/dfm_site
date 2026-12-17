@@ -52,6 +52,7 @@ export default defineConfig(({ mode }) => ({
       },
       routeRules: {
         "/index.html": { redirect: { to: "/", status: 308 } },
+        "/uzg": { redirect: { to: "/uzg/", status: 308 } },
       },
       compressPublicAssets: { gzip: true, brotli: true },
     }),
