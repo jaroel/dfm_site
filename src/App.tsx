@@ -1,7 +1,8 @@
 import cabinWoff2 from "@fontsource/cabin/files/cabin-latin-400-normal.woff2?url";
+import { ResponsiveImage } from "@responsive-image/solid";
 import { Link, Meta, Style, Title } from "@solidjs/meta";
 import { Errored, Loading } from "solid-js";
-import bgImage from "~/assets/dfm_studio-blurred.jpg?w=800&format=webp&url";
+import bgImage from "~/assets/dfm_studio-blurred.jpg?w=800;1600&format=avif;webp;jpeg&lqip=inline&responsive";
 import favicon from "~/assets/favicon.ico?url";
 import Player from "~/components/Player.tsx";
 import responsiveImageCss from "~/responsive-image.css?raw";
@@ -21,6 +22,9 @@ export default function App() {
             crossorigin="anonymous"
           />
           <Link rel="icon" href={favicon} />
+          <Style key="backdrop-bg">
+            {"html, body { background-color: #928874; }"}
+          </Style>
           <Style key="responsive-image">{responsiveImageCss}</Style>
           <Title>Dinxper FM - Het swingende geluid van Dinxperlo</Title>
           <Meta
@@ -35,13 +39,16 @@ export default function App() {
             property="og:description"
             content="Dinxper FM - Het swingende geluid van Dinxperlo"
           />
-          <div
-            class="h-screen bg-gray-600 bg-cover bg-fixed bg-center text-slate-50"
-            style={{
-              "background-image": `url(${bgImage})`,
-            }}
-          >
-            <div class="h-screen overflow-auto bg-black/75">
+          <div class="relative h-screen bg-backdrop text-slate-50">
+            <ResponsiveImage
+              src={bgImage}
+              alt=""
+              width={800}
+              loading="eager"
+              fetchpriority="high"
+              class="fixed inset-0 size-full object-cover"
+            />
+            <div class="relative h-screen overflow-auto bg-black/75">
               <div class="mx-auto max-w-6xl">
                 <Errored
                   fallback={() => (
