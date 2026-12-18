@@ -38,9 +38,9 @@
     "nitro": "^3.0.261211-rc",
     "oxfmt": "0.83.0",
     "oxlint": "^1.98.0",
-    "oxlint-tailwindcss": "^1.17.3",
+    "oxlint-tailwindcss": "^1.17.4",
     "tailwindcss": "^4.3.5",
-    "tsrs": "7.1.0-rc.4",
+    "tsrs": "7.1.0",
     "vite": "8",
     "vitest": "5.1.2"
   },
