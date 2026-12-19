@@ -84,14 +84,13 @@ export default function Home() {
           </li>
         </ul>
       </nav>
-      <div class="mt-10 flex justify-center">
+      <div class="mx-auto mt-10 max-w-[1084px]">
         <ResponsiveImage
           src={programmering}
           alt="Programmering van Dinxperlo FM"
           sizes="(min-width: 1084px) 1084px, 100vw"
           fetchpriority="high"
           loading="eager"
-          class="max-w-[1084px]"
         />
       </div>
       <div class="text-center">
