@@ -28,6 +28,36 @@ test("renders programmering", async () => {
   expect(link.getAttribute("href")).not.empty;
 });
 
+test("renders responsive images", async () => {
+  const { getByAltText } = render(() => <Home />);
+
+  const logo = getByAltText("Dinxper FM - Het swingende geluid van Dinxperlo!");
+  expect(logo.classList.contains("ri-responsive")).toBe(true);
+  const logoSources = logo.closest("picture")?.querySelectorAll("source") ?? [];
+  expect(logoSources).toHaveLength(3);
+  for (const source of logoSources) {
+    expect(source.getAttribute("sizes")).toBe(
+      "(min-width: 480px) 384px, (min-width: 400px) 80vw, (min-width: 320px) 320px, 100vw",
+    );
+    expect(source.getAttribute("srcset")).toContain("320w");
+    expect(source.getAttribute("srcset")).toContain("640w");
+    expect(source.getAttribute("srcset")).toContain("768w");
+  }
+
+  const programmering = getByAltText("Programmering van Dinxperlo FM");
+  expect(programmering.classList.contains("ri-responsive")).toBe(true);
+  const programmeringSources =
+    programmering.closest("picture")?.querySelectorAll("source") ?? [];
+  expect(programmeringSources).toHaveLength(3);
+  for (const source of programmeringSources) {
+    expect(source.getAttribute("sizes")).toBe(
+      "(min-width: 1084px) 1084px, 100vw",
+    );
+    expect(source.getAttribute("srcset")).toContain("721w");
+    expect(source.getAttribute("srcset")).toContain("918w");
+  }
+});
+
 test("renders sponsors", async () => {
   const { getByText, getByTestId } = render(() => <Home />);
   expect(getByText("Dinxper FM wordt mede mogelijk gemaakt door")).to.exist;

@@ -7,8 +7,8 @@ import logo16 from "~/assets/sponsors/logo16.jpg?w=250;500&format=avif;webp;png&
 import logo23 from "~/assets/sponsors/logo23.jpg?w=250;500&format=avif;webp;png&lqip=inline&responsive";
 import makt from "~/assets/sponsors/makt.jpg?w=250;500&format=avif;webp;png&lqip=inline&responsive";
 import tibatek from "~/assets/sponsors/tibatek_logo_web.png?w=250;500&format=avif;webp;png&lqip=inline&responsive";
-import logo from "~/assets/logodinxperfm.png?w=384;768&format=avif;webp;png&responsive";
-import programmering from "~/assets/programmering.jpg?w=1084&format=avif;webp;jpeg&lqip=color&responsive";
+import logo from "~/assets/logodinxperfm.png?w=320;384;640;768&format=avif;webp;png&responsive";
+import programmering from "~/assets/programmering.jpg?w=360;560;640;721;824;918&format=avif;webp;jpeg&lqip=color&responsive";
 import Controls from "~/components/Controls.tsx";
 
 const SPONSORS = [
@@ -54,12 +54,12 @@ export default function Home() {
   return (
     <>
       <div class="my-10 flex justify-evenly">
-        <div class="max-w-xs md:max-w-sm">
+        <div class="w-full max-w-[clamp(20rem,80vw,24rem)]">
           <ResponsiveImage
             src={logo}
             alt="Dinxper FM - Het swingende geluid van Dinxperlo!"
+            sizes="(min-width: 480px) 384px, (min-width: 400px) 80vw, (min-width: 320px) 320px, 100vw"
             fetchpriority="high"
-            width={384}
           />
           <p class="mt-4 text-center">Het swingende geluid van Dinxperlo!</p>
         </div>
@@ -88,9 +88,10 @@ export default function Home() {
         <ResponsiveImage
           src={programmering}
           alt="Programmering van Dinxperlo FM"
+          sizes="(min-width: 1084px) 1084px, 100vw"
           fetchpriority="high"
           loading="eager"
-          width={1084}
+          class="max-w-[1084px]"
         />
       </div>
       <div class="text-center">
