@@ -39,7 +39,7 @@ function build(files: FTPFile[], now: number): Listing {
       const key = servableRecordingKey(name, now);
       return key === undefined ? [] : [key];
     })
-    .sort((a, b) => b - a);
+    .toSorted((a, b) => b - a);
   return { files: filtered, keys };
 }
 

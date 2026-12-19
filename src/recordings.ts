@@ -145,7 +145,7 @@ function toTitleCase(str: string) {
 
 /** Year → month → day, newest first. */
 export function groupRecordings(recordings: Recording[]) {
-  const sorted = [...recordings].sort((a, b) => b.key - a.key);
+  const sorted = recordings.toSorted((a, b) => b.key - a.key);
   return [...groupBy(sorted, (recording) => recording.year)].map(
     ([year, years]) => ({
       year,
