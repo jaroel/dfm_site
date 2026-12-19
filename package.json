@@ -9,6 +9,7 @@
     "start": "./.output/server/solid-site",
     "preview": "bun --bun vite preview",
     "test": "vitest",
+    "smoke": "bun run build && bun server/smoke.ts",
     "lint": "oxlint src server types vite.config.ts",
     "format": "bun fmt src server types vite.config.ts vitest-setup.ts",
     "format:check": "bun fmt --check src server types vite.config.ts vitest-setup.ts",

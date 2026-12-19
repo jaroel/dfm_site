@@ -11,7 +11,7 @@ up to you.
 
 - Solid 2 stable (`solid-js`, `@solidjs/web`, `@solidjs/router`, `@solidjs/meta`)
 - Start mode via `@solidjs/vite-plugin` + `filesystem-routing`
-- Nitro 3 Vite plugin, Bun preset (inline in `vite.config.ts`, runtime plugin in `server/plugins/site.ts`)
+- Nitro 3 Vite plugin, Bun preset (inline in `vite.config.ts`, runtime plugins in `server/plugins/`)
 - Vite 8, Tailwind 4, Vitest 5 with happy-dom, oxlint + bun fmt, Bun 1.5+
 - Bun only. Do not use npm or pnpm.
 - `~/*` aliases `src/*` in apps, tests, and both TypeScript programs.
@@ -67,7 +67,8 @@ router; `src/App.tsx` supplies the shared shell and metadata.
 
 ```text
 src/ftp.ts            raw FTP listing + download, server-only
-  -> src/uzg_listing.ts listing cache: :02 window, 550 tombstones, parsed keys
+  -> src/uzg_listing.ts listing cache shared across Nitro/SSR bundles via
+       globalThis: 550 tombstones, parsed keys
   -> src/uzg.ts         fetchUzgListing ("use server"): returns sorted keys
   -> src/recordings.ts  filename parsing, formatting, grouping (client-safe)
        src/groupby.ts   Map.groupBy with an older-browser fallback
@@ -80,6 +81,12 @@ src/ftp.ts            raw FTP listing + download, server-only
 turns them back into display data. `src/middleware.ts` wires the
 `filesystem-routing` API handler. `src/uzg.ts` (server data/formatting) is not
 the same layer as `src/routes/uzg/` (pages/API).
+
+`server/plugins/uzg_listing.ts` starts the listing task on startup via
+`runTask("uzg_listing")`; `vite.config.ts` schedules that Nitro task at `:02`
+past each hour with `experimental.tasks`. The cache state must stay on
+`globalThis`: Nitro and Solid's SSR bundle each include their own copy of
+`src/uzg_listing.ts`. A failed refresh keeps the previous listing.
 
 ## Build and runtime
 

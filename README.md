@@ -24,7 +24,7 @@ bun run dev
 | `src/components/` | Shared Player element and playback Controls |
 | `src/ftp.ts` | Raw FTP listing and download (server-only) |
 | `src/uzg.ts` | Server function: cached recording listing |
-| `src/uzg_listing.ts` | FTP listing cache, :02 window, 550 tombstones |
+| `src/uzg_listing.ts` | FTP listing cache (shared server/SSR state), 550 tombstones |
 | `src/recordings.ts` | Recording filename parsing, formatting, grouping (client-safe) |
 | `src/groupby.ts` | `Map.groupBy` helper with a fallback for older browsers |
 | `src/middleware.ts` | Wires the filesystem-routing API handler; async prerender mode |
@@ -32,6 +32,9 @@ bun run dev
 | `vite.config.ts` | Vite + Solid + inline Nitro config (Bun preset, prerender `/`) |
 | `oxlint.config.ts` | oxlint config: Solid v2 + Tailwind recommended rules |
 | `server/plugins/site.ts` | Security headers, static `/` caching, Umami pageviews |
+| `server/plugins/uzg_listing.ts` | Starts the FTP listing refresh task on startup |
+| `server/tasks/uzg_listing.ts` | Nitro task refreshing the FTP listing hourly at `:02` |
+| `server/smoke.ts` | Built-server smoke check (`bun run smoke`) |
 | `src/umami.ts` | Client helper for direct `Player` / `download` Umami events |
 | `src/umami_server.ts` | Server-side Umami pageviews |
 | `Dockerfile` | Ships compiled executable; runtime needs no Bun or `node_modules` |
@@ -110,4 +113,5 @@ Runtime environment:
 bun run test
 bun run lint
 bun run typecheck
+bun run smoke # build + start server, check / responds and /uzg/ renders listings
 ```

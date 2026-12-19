@@ -51,6 +51,11 @@ export default defineConfig(({ mode }) => ({
       serverEntry: false,
       preset: "bun",
       serverDir: "./server",
+      experimental: { tasks: true },
+      // :02 gives the previous hour time to finish uploading before refresh.
+      scheduledTasks: {
+        "2 * * * *": ["uzg_listing"],
+      },
       serveStatic: "inline",
       prerender: {
         routes: ["/"],
