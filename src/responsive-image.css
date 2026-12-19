@@ -7,8 +7,7 @@
   height: auto;
 }
 
-/* Keep content-visibility off responsive images: skipping their layout causes
-   the sponsor section to shift when the programmering image enters view. */
-.ri-fixed {
+.ri-fixed,
+.ri-responsive {
   content-visibility: auto;
 }

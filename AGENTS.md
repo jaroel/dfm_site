@@ -160,10 +160,7 @@ the same layer as `src/routes/uzg/` (pages/API).
   `src/App.tsx`. The `key` is what gives the tag a stable identity: a keyless
   `<Style>` renders `data-dh="u:1"` on the server but `u:c1:0` on the client, so
   hydration appends a second copy instead of adopting the SSR tag.
-  Keep the CSS in sync with the package when it changes, except that
-  `content-visibility: auto` stays on `.ri-fixed` only. Applying it to
-  `.ri-responsive` makes the programmering image's layout skip until it loads,
-  shifting the sponsor section (CLS ~0.10).
+  Keep the CSS in sync with the package when it changes.
 
 ## Gotchas
 
