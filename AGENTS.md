@@ -12,7 +12,7 @@ up to you.
 - Solid 2 stable (`solid-js`, `@solidjs/web`, `@solidjs/router`, `@solidjs/meta`)
 - Start mode via `@solidjs/vite-plugin` + `filesystem-routing`
 - Nitro 3 Vite plugin, Bun preset (inline in `vite.config.ts`, runtime plugin in `server/plugins/site.ts`)
-- Vite 8, Tailwind 4, Vitest 5 with happy-dom, oxlint + oxfmt, Bun 1.4.4+
+- Vite 8, Tailwind 4, Vitest 5 with happy-dom, oxlint + oxfmt, Bun 1.5+
 - Bun only. Do not use npm or pnpm.
 - `~/*` aliases `src/*` in apps, tests, and both TypeScript programs.
 

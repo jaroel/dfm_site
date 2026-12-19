@@ -3,7 +3,8 @@
 Solid 2 app in start mode (`@solidjs/vite-plugin`), streaming SSR, prerendered
 home page, Nitro server on Bun.
 
-Bun only. Do not use npm or pnpm. For the agent-facing map, see `AGENTS.md`.
+Requires Bun 1.5+. Bun only. Do not use npm or pnpm. For the agent-facing map,
+see `AGENTS.md`.
 
 ## Developing
 
