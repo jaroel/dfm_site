@@ -43,6 +43,13 @@ legacy icon markers outside Tailwind and are allowlisted in lint config. Run
 `bun run lint`, `bun run typecheck`, and `bun run test` before calling a change
 done.
 
+`tsrs` is not a leftover: no script invokes it directly, but oxlint 1.92+
+auto-discovers its `tsrs-lint` backend for `typeAware` and `typeCheck` in
+`oxlint.config.ts`. Do not remove it. Editors can use the same package through
+VS Code user setting `js/ts.tsdk.path: "./node_modules/tsrs/tsdk"` with
+`js/ts.experimental.useTsgo: true`; the extension resolves the relative path per
+workspace and falls back to bundled `tsgo` when it is absent.
+
 ## Routes
 
 | URL               | File                                                               |

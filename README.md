@@ -74,6 +74,26 @@ bun run format:check # fail if files need formatting
 
 Formatting reads `.oxfmtrc.json` (80 columns and Tailwind class sorting).
 
+## Editor
+
+`tsrs` is pinned because oxlint uses its `tsrs-lint` backend for the type-aware
+and type-check rules in `oxlint.config.ts`. `bun check` remains the project
+typecheck.
+
+The VS Code TypeScript 7 extension can use the pinned language server. Add this
+to user settings to use `tsrs` in every workspace that installs it:
+
+```json
+{
+  "js/ts.experimental.useTsgo": true,
+  "js/ts.tsdk.path": "./node_modules/tsrs/tsdk"
+}
+```
+
+The relative path resolves per workspace. If `node_modules/tsrs/tsdk` is
+missing, the extension falls back to its bundled `tsgo`. On Windows, point
+`js/ts.tsdk.path` at `./node_modules/@tsrs/win32-x64` instead.
+
 ## Environment
 
 FTP credentials are hardcoded in `src/ftp.ts` (the container gets no env).
