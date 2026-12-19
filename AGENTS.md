@@ -147,6 +147,10 @@ the same layer as `src/routes/uzg/` (pages/API).
 - `?responsive` + `?w=...&format=avif;webp;png&lqip=...` produces responsive sources.
 - `?url` returns a plain asset URL.
 - `responsiveImage()` in `vite.config.ts` processes both forms.
+- `optimizeDeps.include` pre-bundles `@responsive-image/core`. Vite discovers it
+  only after the generated responsive-image module loads; without it, the first
+  dev start re-optimizes dependencies and invalidates devtools chunks already
+  sent to the browser.
 - Types come from `@responsive-image/vite-plugin/client` (see `tsconfig.json`).
 - Home sponsors are collected with `import.meta.glob` in `src/routes/(home).tsx`.
 - `@responsive-image/solid` ships a 3-rule stylesheet imported from the module;
