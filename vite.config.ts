@@ -46,6 +46,7 @@ export default defineConfig(({ mode }) => ({
       serverEntry: false,
       preset: "bun",
       serverDir: "./server",
+      serveStatic: "inline",
       prerender: {
         routes: ["/"],
         failOnError: true,

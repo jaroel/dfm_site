@@ -24,7 +24,8 @@ when present: `solid-2.0`, `solid-2.0-cheatsheet`, `reactivity-diagnostics`.
 ```bash
 bun run dev          # Vite dev server with Nitro
 bun run build        # vite build -> .output/public + .output/server/index.mjs
-bun run start        # bun .output/server/index.mjs (self-contained, no node_modules)
+bun run compile      # trimmed executable -> .output/server/solid-site
+bun run start        # ./.output/server/solid-site (needs build + compile)
 bun run preview      # Vite preview through Nitro
 bun run test         # vitest (happy-dom)
 bun run lint         # oxlint
@@ -78,11 +79,18 @@ the same layer as `src/routes/uzg/` (pages/API).
   emits `.output/public` plus `.output/server/index.mjs`.
   Nitro prerenders `/` to `.output/public/index.html`; Solid's handler is adopted
   from the normal `ssr` environment and server functions still dispatch.
-- `bun run start` runs the self-contained `.output/server/index.mjs` on the
-  `bun` preset; `PORT` defaults to `3000`. Nitro serves `.output/public` before
-  Solid: hashed `/assets/*` get `max-age=31536000, immutable`, missing asset
-  paths 404 with `no-store`, and other files (`robots.txt`, `/`) are static.
-  `/index.html` redirects to `/`, so only the canonical root URL serves the page.
+  `serveStatic: "inline"` embeds public assets in the server bundle because a
+  compiled executable cannot resolve `../public` from `$bunfs`; it also caches
+  decoded assets in memory.
+- `bun run compile` turns the build into a single executable at
+  `.output/server/solid-site` with Bun's experimental `--trim` (roughly 70-90 MB
+  depending on target). It needs a prior `bun run build`; smoke test routes
+  after changing flags.
+  `bun run start` runs that binary; `PORT` defaults to `3000`. Nitro serves the
+  embedded public assets before Solid: hashed `/assets/*` get
+  `max-age=31536000, immutable`, missing asset paths 404 with `no-store`, and
+  other files (`robots.txt`, `/`) are static. `/index.html` redirects to `/`,
+  so only the canonical root URL serves the page.
 - `src/middleware.ts` sets `event.renderMode = "async"` when the request carries
   Nitro's `x-nitro-prerender` header, so prerendered HTML has no fallback markup
   or swap scripts. Normal requests, including `/uzg/`, keep streaming SSR.
@@ -97,15 +105,16 @@ the same layer as `src/routes/uzg/` (pages/API).
   event data `{ url }` (`src/umami.ts`).
 - Docker copies `package.json` + `bun.lock` and runs `bun install` before
   copying the source, so the dependency layer stays cached across source edits.
-  It runs `bun run lint`, `bun run typecheck`, and `bun run test --run` after
-  the build and ships `.output` + `package.json`; the Bun binary runs
-  `.output/server/index.mjs`. The runtime image has no `node_modules`. The
-  builder stage runs on
-  `$BUILDPLATFORM` (native) and only the Bun binary comes from the target
-  platform: Vite 8's import-analysis wasm needs WASM SIMD, which Bun/JSC does
-  not enable under emulated `linux/amd64`, so a target-platform builder fails
-  `vite build` with `wasm-simd is not enabled`. Build output is arch
-  independent.
+  After the build it cross-compiles the executable for `$TARGETARCH`
+  (`amd64` -> `bun-linux-x64`, `arm64` -> `bun-linux-arm64`), then runs
+  `bun run lint`, `bun run typecheck`, and `bun run test --run`. The runtime
+  image is distroless `cc-debian13` with only the compiled binary at
+  `/app/server`; it has no Bun runtime or `node_modules`. The builder stage runs
+  on `$BUILDPLATFORM` (native) because Vite 8's import-analysis wasm needs WASM
+  SIMD, which Bun/JSC does not enable under emulated `linux/amd64`, so a
+  target-platform builder fails `vite build` with `wasm-simd is not enabled`.
+  Build output is arch independent; only the compiled executable matches the
+  target architecture.
 
 ## Testing
 

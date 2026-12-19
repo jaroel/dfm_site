@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "bun --bun vite",
     "build": "vite build",
-    "start": "bun --bun .output/server/index.mjs",
+    "compile": "bun build --compile --trim --outfile .output/server/solid-site .output/server/index.mjs",
+    "start": "./.output/server/solid-site",
     "preview": "bun --bun vite preview",
     "test": "vitest",
     "lint": "oxlint src server types vite.config.ts",

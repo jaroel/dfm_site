@@ -34,7 +34,7 @@ bun run dev
 | `server/plugins/site.ts` | Security headers, static `/` caching, Umami pageviews |
 | `src/umami.ts` | Client helper for direct `Player` / `download` Umami events |
 | `src/umami_server.ts` | Server-side Umami pageviews |
-| `Dockerfile` | Ships `.output`; runtime needs no `node_modules` |
+| `Dockerfile` | Ships compiled executable; runtime needs no Bun or `node_modules` |
 | `build.sh`, `push.sh`, `deploy.sh` | Build, load, and restart the container |
 
 Tests live next to the code as `*.test.ts` / `*.test.tsx`.
@@ -53,12 +53,17 @@ contract, image pipeline, testing, and gotchas are in `AGENTS.md`.
 
 ```bash
 bun run build   # vite build -> .output/public + .output/server/index.mjs
-bun run start   # bun .output/server/index.mjs
+bun run compile # trimmed single executable -> .output/server/solid-site
+bun run start   # ./.output/server/solid-site
 bun run preview # vite preview through Nitro
 ```
 
-`bun run build` prerenders `/` to `.output/public/index.html`; Nitro serves
-static files directly and sends every other request to the SSR handler.
+`bun run build` prerenders `/` to `.output/public/index.html`. Nitro inlines
+public assets into the server bundle, and sends prerendered/static requests
+directly before the SSR handler. `bun run compile` uses Bun's experimental
+`--trim` to bundle everything into one executable; run it after the build
+before `bun run start`. Docker cross-compiles that executable for the target
+architecture and runs it directly in a distroless image.
 
 ## Formatting
 
