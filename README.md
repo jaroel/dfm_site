@@ -68,9 +68,11 @@ architecture and runs it directly in a distroless image.
 ## Formatting
 
 ```bash
-bun run format       # oxfmt
+bun run format       # bun fmt
 bun run format:check # fail if files need formatting
 ```
+
+Formatting reads `.oxfmtrc.json` (80 columns and Tailwind class sorting).
 
 ## Environment
 

@@ -12,7 +12,7 @@ up to you.
 - Solid 2 stable (`solid-js`, `@solidjs/web`, `@solidjs/router`, `@solidjs/meta`)
 - Start mode via `@solidjs/vite-plugin` + `filesystem-routing`
 - Nitro 3 Vite plugin, Bun preset (inline in `vite.config.ts`, runtime plugin in `server/plugins/site.ts`)
-- Vite 8, Tailwind 4, Vitest 5 with happy-dom, oxlint + oxfmt, Bun 1.5+
+- Vite 8, Tailwind 4, Vitest 5 with happy-dom, oxlint + bun fmt, Bun 1.5+
 - Bun only. Do not use npm or pnpm.
 - `~/*` aliases `src/*` in apps, tests, and both TypeScript programs.
 
@@ -30,12 +30,13 @@ bun run preview      # Vite preview through Nitro
 bun run test         # vitest (happy-dom)
 bun run lint         # oxlint
 bun run typecheck    # bun check for the server and tsconfig.client.json
-bun run format       # oxfmt
+bun run format       # bun fmt with .oxfmtrc.json
 bun run format:check # fail if formatting is stale
 ```
 
 `lint` / `format` cover the paths listed in `package.json` (`src`, `server`,
-`types`, and root config files). `oxlint.config.ts` extends
+`types`, and root config files). `bun fmt` reads `.oxfmtrc.json` (80 columns,
+Tailwind class sorting from `src/app.css`). `oxlint.config.ts` extends
 `oxlint-tailwindcss/config` recommended rules (entry point `src/app.css`) and
 reuses `eslint-plugin-solid/configs/v2-strict` rules. `bi` / `bi-*` classes are
 legacy icon markers outside Tailwind and are allowlisted in lint config. Run

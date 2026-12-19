@@ -10,8 +10,8 @@
     "preview": "bun --bun vite preview",
     "test": "vitest",
     "lint": "oxlint src server types vite.config.ts",
-    "format": "oxfmt src server types vite.config.ts vitest-setup.ts",
-    "format:check": "oxfmt --check src server types vite.config.ts vitest-setup.ts",
+    "format": "bun fmt src server types vite.config.ts vitest-setup.ts",
+    "format:check": "bun fmt --check src server types vite.config.ts vitest-setup.ts",
     "typecheck": "bun check --no-script && bun check -p tsconfig.client.json --no-script"
   },
   "dependencies": {
@@ -37,7 +37,6 @@
     "eslint-plugin-solid": "0.20.1",
     "happy-dom": "^21.0.4",
     "nitro": "^3.0.261211-rc",
-    "oxfmt": "0.83.0",
     "oxlint": "^1.98.0",
     "oxlint-tailwindcss": "^1.17.4",
     "tailwindcss": "^4.3.5",
