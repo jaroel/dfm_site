@@ -101,10 +101,13 @@ past each hour with `experimental.tasks`. Cache state must stay on
   `.output/server/solid-site` (`bun compile --trim`, roughly 60-90 MB depending
   on target; ~66 MB on macOS arm64). Needs prior `bun run build`; smoke test
   routes after changing flags. `bun run compile --no-aot --target=bun-linux-x64`
-  falls back to the JIT bundle for cross-compilation. AOT warns on `basic-ftp`'s
-  dynamic `createRequire`, dynamic regexes, and h3/Solid trim blockers; the
-  compiled binary still serves `/`, streaming `/uzg/`, server-function RPC
-  `/_server/*`, static assets, and 404. `bun run smoke` builds, AOT-compiles,
+  falls back to the JIT bundle for cross-compilation. AOT still warns on
+  dynamic regexes and trim blockers from h3/seroval; the compiled binary still
+  serves `/`, streaming `/uzg/`, server-function RPC `/_server/*`, static
+  assets, and 404. `src/ftp.ts` is an in-house `node:net` FTP client (EPSV +
+  MLSD, binary `TYPE I`, `REST`/`RETR`, 550 detection) with no CJS
+  dependencies, so it adds no `createRequire` interop to the bundle.
+  `bun run smoke` builds, AOT-compiles,
   and checks those paths against `.output/server/solid-site`; run
   `bun server/smoke.ts --source` after `bun run build` to check
   `.output/server/index.mjs` with Bun instead.

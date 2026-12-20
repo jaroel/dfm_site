@@ -8,7 +8,6 @@
         "@solidjs/meta": "2.0.0",
         "@solidjs/router": "2.0.1",
         "@solidjs/web": "2.0.6",
-        "basic-ftp": "^6.2.6",
         "filesystem-routing": "0.5.0",
         "solid-js": "2.0.6",
       },
@@ -370,8 +369,6 @@
     "base-n": ["base-n@3.0.0", "", { "dependencies": { "dashdash": "^1.14.1" }, "bin": { "base-n": "bin/cli.js" } }, "sha512-u+HQjUyXwqZLbDDlunZUoFlWSZWIwIpNpDErBMOCkBU/VOMpVYMLYih/+FRFCkfrgXrdnbI46fTkUIu1C22v7Q=="],
 
     "base64-arraybuffer": ["base64-arraybuffer@1.0.2", "", {}, "sha512-I3yl4r9QB5ZRY3XuJVEPfc2XhZO6YweFPI+UovAzn+8/hb3oJ6lnysaFcjVpkCPfVWFUDvoZ8kmVDP7WyRtYtQ=="],
-
-    "basic-ftp": ["basic-ftp@6.2.6", "", {}, "sha512-0EjZCaodOz6yiokv2JA1VyKGNdGxULZ+GGlPgG9tm4d+T/bHtX1hUch8CumDneBfpIbiSdn7TaCGwpM+gwsOlw=="],
 
     "blurhash": ["blurhash@2.0.5", "", {}, "sha512-cRygWd7kGBQO3VEhPiTgq4Wc43ctsM+o46urrmPOiuAe+07fzlSB9OJVdpgDL0jPqXUVQ9ht7aq7kxOeJHRK+w=="],
 
