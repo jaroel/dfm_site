@@ -18,10 +18,10 @@
   "dependencies": {
     "@solidjs/meta": "2.0.0",
     "@solidjs/router": "2.0.1",
-    "@solidjs/web": "2.0.5",
+    "@solidjs/web": "2.0.6",
     "basic-ftp": "^6.2.6",
     "filesystem-routing": "0.5.0",
-    "solid-js": "2.0.5"
+    "solid-js": "2.0.6"
   },
   "devDependencies": {
     "@fontsource/cabin": "^5.3.1",
