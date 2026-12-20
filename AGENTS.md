@@ -23,9 +23,10 @@ when present: `solid-2.0`, `solid-2.0-cheatsheet`, `reactivity-diagnostics`.
 ```bash
 bun run dev          # Vite dev server with Nitro
 bun run build        # vite build -> .output/public + .output/server/index.mjs
-bun run compile      # trimmed executable -> .output/server/solid-site
+bun run compile      # trimmed AOT executable -> .output/server/solid-site
 bun run start        # ./.output/server/solid-site (needs build + compile)
 bun run preview      # Vite preview through Nitro
+bun run smoke        # build + compile + check the AOT server
 bun run test         # vitest (happy-dom)
 bun run lint         # oxlint
 bun run typecheck    # bun check for the server and tsconfig.client.json
@@ -96,10 +97,17 @@ past each hour with `experimental.tasks`. Cache state must stay on
   `serveStatic: "inline"` embeds public assets in server bundle because compiled
   executable cannot resolve `../public` from `$bunfs`; also caches decoded assets
   in memory.
-- `bun run compile` turns build into single executable at
-  `.output/server/solid-site` with Bun experimental `--trim` (roughly 70-90 MB
-  depending on target). Needs prior `bun run build`; smoke test routes after
-  changing flags.
+- `bun run compile` compiles the build into a single AOT executable at
+  `.output/server/solid-site` (`bun compile --trim`, roughly 60-90 MB depending
+  on target; ~66 MB on macOS arm64). Needs prior `bun run build`; smoke test
+  routes after changing flags. `bun run compile --no-aot --target=bun-linux-x64`
+  falls back to the JIT bundle for cross-compilation. AOT warns on `basic-ftp`'s
+  dynamic `createRequire`, dynamic regexes, and h3/Solid trim blockers; the
+  compiled binary still serves `/`, streaming `/uzg/`, server-function RPC
+  `/_server/*`, static assets, and 404. `bun run smoke` builds, AOT-compiles,
+  and checks those paths against `.output/server/solid-site`; run
+  `bun server/smoke.ts --source` after `bun run build` to check
+  `.output/server/index.mjs` with Bun instead.
   `bun run start` runs that binary; `PORT` defaults to `3000`. Nitro serves
   embedded public assets before Solid: hashed `/assets/*` get
   `max-age=31536000, immutable`, missing asset paths 404 with `no-store`, other
@@ -117,16 +125,16 @@ past each hour with `experimental.tasks`. Cache state must stay on
   submitted directly from browser to `https://umami.jaroel.nl/api/send`; target
   recording URL sent as Umami event data `{ url }` (`src/umami.ts`).
 - Docker copies `package.json` + `bun.lock`, runs `bun install` before copying
-  source, so dependency layer stays cached across source edits. After build
-  cross-compiles executable for `$TARGETARCH` (`amd64` -> `bun-linux-x64`,
-  `arm64` -> `bun-linux-arm64`), then runs `bun run lint`, `bun run typecheck`,
-  and `bun run test --run`. Runtime image is distroless `cc-debian13` with only
-  compiled binary at `/app/server`; no Bun runtime or `node_modules`. Builder
-  stage runs on `$BUILDPLATFORM` (native) because Vite 8 import-analysis wasm
-  needs WASM SIMD, which Bun/JSC does not enable under emulated `linux/amd64`,
-  so target-platform builder fails `vite build` with `wasm-simd is not enabled`.
-  Build output is arch independent; only compiled executable matches target
-  architecture.
+  source, so dependency layer stays cached across source edits. Builder runs on
+  `$BUILDPLATFORM` (native) because Vite 8 import-analysis wasm needs WASM SIMD,
+  which Bun/JSC does not enable under emulated `linux/amd64`, so target-platform
+  `vite build` fails with `wasm-simd is not enabled`. Build output is arch
+  independent. After build and `lint`/`typecheck`/`test`, a separate default
+  target-platform compiler stage copies `.output/server` and runs `bun compile`
+  there (emulated on arm64 Macs targeting amd64). Runtime image is distroless
+  `cc-debian13` with only compiled binary at `/app/server`; no Bun runtime or
+  `node_modules`. `--no-compile-runtime` would need matching Bun at runtime, so
+  keep the embedded runtime.
 
 ## Testing
 
