@@ -71,6 +71,7 @@ export default function Home() {
               title="Luister naar Dinxper FM - Het swingende geluid van Dinxperlo!"
               label="Luister live!"
               src="https://stream.dinxperfm.nl/1"
+              live
             />
           </li>
           <li>

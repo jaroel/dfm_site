@@ -60,6 +60,31 @@ test("playing and loading stop the player", () => {
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
+test("starting another source sets loading in the same flush", () => {
+  play("/uzg/another.mp3");
+  setPlayerState("playing");
+  flush();
+
+  const { getByRole } = render(() => (
+    <Controls title="Uitzending" label="12:00" src={SRC} />
+  ));
+  play(SRC);
+  flush();
+
+  // Stale "playing" from the previous source must not leak into this one.
+  expect(getByRole("button").className).toContain("bg-blue-100");
+});
+
+test("passes the live flag to the player request", () => {
+  const { getByRole } = render(() => (
+    <Controls title="Live" label="Live" src={SRC} live />
+  ));
+  getByRole("button").click();
+  flush();
+
+  expect(playRequest()).toEqual({ src: SRC, live: true });
+});
+
 test("tracks a Player event with the target url when playback starts", () => {
   const { getByRole } = render(() => (
     <Controls title="Uitzending" label="12:00" src={SRC} />

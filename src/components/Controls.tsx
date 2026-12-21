@@ -64,6 +64,7 @@ export default function Controls(props: {
   title: string;
   label: string;
   src: string;
+  live?: boolean;
 }) {
   const buttonState = createMemo<PlayerState>(() =>
     playRequest()?.src === props.src ? playerState() : "stopped",
@@ -80,7 +81,7 @@ export default function Controls(props: {
           stop();
         } else {
           trackEvent("Player", props.src);
-          play(props.src);
+          play(props.src, props.live);
         }
       }}
       title={props.title}
