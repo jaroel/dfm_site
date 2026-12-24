@@ -1,9 +1,9 @@
-use leptos::server_fn::codec::Postcard;
 use crate::{
     controls::Controls,
     player::{Player, PlayerState},
 };
 use leptos::prelude::*;
+use leptos::server_fn::codec::Postcard;
 use leptos_meta::Title;
 use leptos_router::{components::A, lazy_route, LazyRoute};
 use serde::{Deserialize, Serialize};
@@ -158,7 +158,9 @@ pub async fn fetch_uzg_entries() -> Result<Vec<Recording>, ServerFnError> {
     let now_key = {
         let tz = TimeZone::get("Europe/Amsterdam").unwrap();
         let zdt = jiff::Timestamp::now().to_zoned_datetime(tz);
-        let hour = zdt.round(ZonedDateTimeRound::new().smallest(Unit::Hour)).unwrap();
+        let hour = zdt
+            .round(ZonedDateTimeRound::new().smallest(Unit::Hour))
+            .unwrap();
         hour.checked_add(1.hours()).unwrap().timestamp().as_second()
     };
 
@@ -171,11 +173,15 @@ pub async fn fetch_uzg_entries() -> Result<Vec<Recording>, ServerFnError> {
     names.sort_by_key(|k| k.key);
     names.reverse();
 
-    *cache = Some((std::time::Instant::now(), std::sync::Arc::new(names.clone())));
+    *cache = Some((
+        std::time::Instant::now(),
+        std::sync::Arc::new(names.clone()),
+    ));
 
     Ok(names)
 }
 
+#[derive(Clone)]
 pub struct UitzendingGemist {
     data: Resource<Result<Vec<Recording>, ServerFnError>>,
 }
