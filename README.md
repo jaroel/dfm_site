@@ -175,7 +175,7 @@ cd end2end && bun install
 cd .. && cargo leptos end-to-end      # or: cargo leptos end-to-end --release
 ```
 
-`npx playwright show-report` inside `end2end/` opens the HTML report.
+`bunx playwright show-report` inside `end2end/` opens the HTML report.
 
 ## Licensing
 
