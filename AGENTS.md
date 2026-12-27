@@ -161,10 +161,10 @@ past each hour with `experimental.tasks`. Cache state must stay on
 - `?responsive` + `?w=...&format=avif;webp;png&lqip=...` produces responsive sources.
 - `?url` returns plain asset URL.
 - `responsiveImage()` in `vite.config.ts` processes both forms.
-- `optimizeDeps.include` pre-bundles `@responsive-image/core`. Vite discovers it
-  only after generated responsive-image module loads; without it, first dev
-  start re-optimizes dependencies and invalidates devtools chunks already sent
-  to browser.
+- `@responsive-image/vite-plugin` pre-bundles `@responsive-image/core` via
+  `optimizeDeps.include`. Vite discovers it only after generated
+  responsive-image module loads; without it, first dev start re-optimizes
+  dependencies and invalidates devtools chunks already sent to browser.
 - Types come from `@responsive-image/vite-plugin/client` (see `tsconfig.json`).
 - Home sponsors collected with `import.meta.glob` in `src/routes/(home).tsx`.
 - `@responsive-image/solid` ships 3-rule stylesheet imported from module;

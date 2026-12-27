@@ -33,11 +33,6 @@ function dropResponsiveImageCss(): Plugin {
 }
 
 export default defineConfig(({ mode }) => ({
-  optimizeDeps: {
-    // Avoid a second first-start optimization pass: responsive-image virtual
-    // modules import this after Vite's initial scan.
-    include: ["@responsive-image/core"],
-  },
   plugins: [
     dropResponsiveImageCss(),
     solid({
