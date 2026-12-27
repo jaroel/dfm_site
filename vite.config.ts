@@ -43,6 +43,7 @@ export default defineConfig(({ mode }) => ({
       extensions: [".jsx", ".tsx"],
     }),
     nitro({
+      compatibilityDate: "2026-12-27",
       serverEntry: false,
       preset: "bun",
       serverDir: "./server",

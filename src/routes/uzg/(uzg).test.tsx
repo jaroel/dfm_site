@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 // @vitest-environment-options {"url": "https://www.dinxperfm.nl/uzg/"}
 import { fireEvent, render, waitFor } from "@solidjs/testing-library";
+import { Loading } from "solid-js";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import UZG from "./(uzg).tsx";
 
@@ -13,6 +14,14 @@ type FetchMock = (
 const fetchMock = vi.fn<FetchMock>(
   async () => new Response(null, { status: 204 }),
 );
+
+function renderUzg() {
+  return render(() => (
+    <Loading fallback={null}>
+      <UZG />
+    </Loading>
+  ));
+}
 
 vi.mock("~/uzg", async (importOriginal) => {
   const actual = await importOriginal<typeof import("~/uzg")>();
@@ -44,9 +53,7 @@ afterEach(() => {
 test("renders header elements", async () => {
   mockFetchUzgListing.mockResolvedValue([]);
 
-  const { getByRole, getByText, getByTitle, getByAltText } = render(() => (
-    <UZG />
-  ));
+  const { getByRole, getByText, getByTitle, getByAltText } = renderUzg();
 
   await waitFor(() => {
     expect(getByRole("heading", { name: "Uitzending gemist" })).toBeTruthy();
@@ -75,7 +82,7 @@ test("renders recordings", async () => {
     new Date("2024-01-15T12:00:00+01:00").getTime(),
   ]);
 
-  const { getAllByRole, container } = render(() => <UZG />);
+  const { getAllByRole, container } = renderUzg();
 
   await waitFor(() => {
     const buttons = getAllByRole("button");
@@ -116,7 +123,7 @@ test("tracks a download event with the target url", async () => {
     new Date("2024-01-15T12:00:00+01:00").getTime(),
   ]);
 
-  const { container } = render(() => <UZG />);
+  const { container } = renderUzg();
   await waitFor(() => {
     expect(container.querySelector('a[rel="external"]')).toBeTruthy();
   });
@@ -150,7 +157,7 @@ test("tracks a download event with the target url", async () => {
 test("renders empty state", async () => {
   mockFetchUzgListing.mockResolvedValue([]);
 
-  const { getByText } = render(() => <UZG />);
+  const { getByText } = renderUzg();
 
   await waitFor(() => {
     expect(

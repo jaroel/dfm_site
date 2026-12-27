@@ -111,11 +111,12 @@ past each hour with `experimental.tasks`. Cache state must stay on
   and checks those paths against `.output/server/solid-site`; run
   `bun server/smoke.ts --source` after `bun run build` to check
   `.output/server/index.mjs` with Bun instead.
-  `bun run start` runs that binary; `PORT` defaults to `3000`. Nitro serves
-  embedded public assets before Solid: hashed `/assets/*` get
-  `max-age=31536000, immutable`, missing asset paths 404 with `no-store`, other
-  files (`robots.txt`, `/`) static. `/index.html` redirects to `/`, so only
-  canonical root URL serves page.
+  `compatibilityDate` is pinned in `vite.config.ts`; bump it deliberately
+  when upgrading Nitro. `bun run start` runs that binary; `PORT` defaults to
+  `3000`. Nitro serves embedded public assets before Solid: hashed `/assets/*`
+  get `max-age=31536000, immutable`, missing asset paths 404 with `no-store`,
+  other files (`robots.txt`, `/`) static. `/index.html` redirects to `/`, so
+  only canonical root URL serves page.
 - `src/middleware.ts` sets `event.renderMode = "async"` when request carries
   Nitro `x-nitro-prerender` header, so prerendered HTML has no fallback markup
   or swap scripts. Normal requests, including `/uzg/`, keep streaming SSR.

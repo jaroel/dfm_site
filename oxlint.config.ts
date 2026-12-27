@@ -38,7 +38,7 @@ export default defineConfig({
           {
             name: "Bun",
             message:
-              "Bun is server-only; keep it in server.bun.ts or src/ftp.ts",
+              "Bun is server-only; keep it in server/ or src/ftp.ts",
           },
           {
             name: "process",
