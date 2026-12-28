@@ -150,10 +150,9 @@ past each hour with `experimental.tasks`. Cache state must stay on
 - Client code only sees `src/ftp.ts` contract in `types/ftp.d.ts`.
   `tsconfig.client.json` program maps `~/ftp.ts` there so browser/server-function
   types never pull in Node or FTP implementation.
-- `vitest.config.ts` sets placeholder `FTP_*` env vars for tests; `src/ftp.ts`
-  does not read them (credentials hardcoded).
+- `src/ftp.ts` uses hardcoded credentials, not `FTP_*` env vars.
 - Default `forks` pool works under Bun: Bun has no `process.channel.unref`,
-  Vitest guards call (`?.()`). No pool override needed in `vitest.config.ts`.
+  Vitest guards call (`?.()`). No pool override needed.
 
 ## Images
 
@@ -192,7 +191,7 @@ past each hour with `experimental.tasks`. Cache state must stay on
 - Do not debug behavior from hashed bundles in `.output/`; use `dev` or `preview`.
 - Nitro prerender requests carry undocumented internal header
   `x-nitro-prerender` (checked in `src/middleware.ts` and
-  `server/plugins/site.ts`). When upgrading Nitro (currently `3.0.261211-rc`),
+  `server/plugins/site.ts`). When upgrading Nitro (currently `3.0.26122300`),
   verify prerender requests still use header: static HTML stays settled, build
   requests not counted as pageviews, normal requests keep streaming.
 - Solid stack on stable releases: `solid-js`, `@solidjs/web`,
